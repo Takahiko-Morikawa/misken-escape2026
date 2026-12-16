@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>孤島洋館からの脱出 〜ミス研〜2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Shippori+Mincho:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Shippori Mincho', serif;
+            background-color: #0b0e14;
+            color: #e7dfd5;
+            user-select: none;
+            overflow-x: hidden;
+        }
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        @keyframes urgentBlink {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.95); box-shadow: 0 0 18px rgba(239, 68, 68, 0.65); }
+            50% { border-color: rgba(127, 29, 29, 0.3); box-shadow: none; }
+        }
+        .timer-urgent {
+            animation: urgentBlink 0.8s infinite;
+            color: #f87171 !important;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+        .shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        .piano-key-white {
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 85%, #cbd5e1 100%);
+            border: 1px solid #334155;
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 5px 0 #1e293b;
+            transition: transform 0.06s, background 0.06s;
+        }
+        .piano-key-white:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #1e293b;
+            background: #fef08a;
+        }
+        .piano-key-black {
+            background: linear-gradient(180deg, #1e293b 0%, #090d16 90%);
+            border: 1px solid #020617;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 3px 0 #000;
+            transition: transform 0.06s;
+        }
+        .piano-key-black:active {
+            transform: translateY(2px);
+            background: #334155;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #140f0c; }
+        ::-webkit-scrollbar-thumb { background: #785a28; border-radius: 3px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-2 sm:p-3 bg-[radial-gradient(ellipse_at_top,_#141926_0%,_#0b0e14_100%)]">
+
+    <!-- 上部ヘッダー -->
+    <header id="game-header" class="hidden w-full max-w-6xl flex flex-wrap items-center justify-between gap-2 py-2 px-3 rounded-xl bg-[#11151f]/95 border border-[#d4af37]/40 shadow-lg mb-2">
+        <div class="flex items-center gap-2.5">
+            <span class="text-xl">🕯️</span>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 id="location-title" class="text-sm sm:text-base font-bold text-[#f3e5ab]">閉ざされた客室（北壁）</h1>
+                </div>
+                <p class="text-[11px] text-slate-400">観察眼と調査内容から謎を解こう。</p>
+            </div>
+        </div>
+
+        <!-- 制限時間カウントダウン -->
+        <div id="timer-box" class="flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#181d29] border-2 border-[#d4af37]/60 shadow-inner">
+            <span class="text-[#d4af37] text-sm">⏳</span>
+            <span id="timer-display" class="mono-font text-lg sm:text-xl font-bold tracking-widest text-[#f3e5ab]">03:00</span>
+        </div>
+
+        <!-- 右側アクション -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <button onclick="openMemoModal()" class="px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-[#231d14] hover:bg-[#33291b] border border-[#d4af37]/50 text-[#f3e5ab] transition flex items-center gap-1.5">
+                <span>📖</span><span>調査手帖</span><span id="memo-count" class="px-1.5 py-0.2 text-[10px] rounded-full bg-[#b8860b] text-white">0</span>
+            </button>
+            <button onclick="toggleSound()" class="px-2.5 py-1.5 text-xs sm:text-sm rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 transition flex items-center gap-1">
+                <span id="sound-icon">🔊</span><span class="hidden md:inline" id="sound-label">音声 ON</span>
+            </button>
+            <button onclick="returnToTitle()" title="タイトルへ戻る" class="px-2.5 py-1.5 text-xs rounded-lg bg-slate-900 hover:bg-red-950 border border-slate-700 text-slate-400 hover:text-red-300 transition">
+                ⏏
+            </button>
+        </div>
+    </header>
+
+    <!-- メインステージ領域 -->
+    <main id="viewport-wrapper" class="relative w-full max-w-6xl aspect-[16/9] max-h-[64vh] rounded-2xl overflow-hidden border-2 border-[#d4af37]/35 bg-[#0b0e14] shadow-[0_0_50px_rgba(0,0,0,0.95)]">
+
+        <!-- [0] タイトル画面（新規調査開始のみ） -->
+        <section id="screen-title" class="w-full h-full relative flex flex-col items-center justify-center p-4 text-center bg-[radial-gradient(circle_at_center,_#1a2030_0%,_#0b0e14_100%)]">
+            <svg viewBox="0 0 1200 675" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none">
+                <circle cx="920" cy="140" r="78" fill="#fde68a" opacity="0.22"/>
+                <path d="M0 540 Q300 500 600 535 T1200 520 L1200 675 L0 675 Z" fill="#07090d"/>
+                <polygon points="440,480 440,260 510,200 580,260 620,260 690,190 760,260 760,480" fill="#131722"/>
+                <rect x="480" y="290" width="24" height="36" fill="#d4af37" opacity="0.45"/>
+                <rect x="696" y="290" width="24" height="36" fill="#d4af37" opacity="0.45"/>
+                <rect x="585" y="340" width="30" height="45" fill="#dc2626" opacity="0.4"/>
+            </svg>
+
+            <div class="relative z-10 max-w-2xl">
+                <div class="inline-block px-3.5 py-1 mb-3 rounded-full bg-slate-900/90 border border-[#d4af37]/50 text-[#d4af37] text-xs sm:text-sm tracking-[0.2em]">
+                    MYSTERY ESCAPE ADVENTURE
+                </div>
+                <h1 class="text-2xl sm:text-5xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-[#fffbeb] via-[#f3e5ab] to-[#d4af37] drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] mb-2">
+                    孤島洋館からの脱出
+                </h1>
+                <p class="text-base sm:text-2xl text-[#f3e5ab] tracking-[0.22em] mb-8 font-bold">
+                    〜ミス研〜2026
+                </p>
+
+                <div class="flex justify-center">
+                    <button onclick="startNewGame()" class="w-64 sm:w-72 py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#8c6b1f] via-[#b8860b] to-[#8c6b1f] hover:from-[#a17b24] hover:to-[#ca9510] text-amber-50 font-bold text-base sm:text-lg tracking-wider border border-[#f3e5ab]/50 shadow-[0_0_25px_rgba(212,175,55,0.4)] transition transform hover:scale-105">
+                        新規調査開始
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- [1] オープニングムービー画面 -->
+        <section id="screen-opening" class="hidden w-full h-full relative bg-[#07090e] flex flex-col">
+            <canvas id="op-canvas" class="w-full h-full block"></canvas>
+
+            <div class="absolute top-3 left-4 right-4 flex justify-between items-center z-20">
+                <span class="px-2.5 py-1 rounded bg-black/75 border border-[#d4af37]/50 text-xs text-[#d4af37] tracking-widest">
+                    PROLOGUE
+                </span>
+                <button onclick="skipOpening()" class="px-3.5 py-1.5 rounded-lg bg-slate-900/90 hover:bg-[#33291b] border border-[#d4af37]/50 text-xs sm:text-sm text-[#f3e5ab] shadow-lg transition">
+                    スキップ ⏭
+                </button>
+            </div>
+
+            <div class="absolute bottom-3 left-3 right-3 sm:left-8 sm:right-8 z-20 bg-[#0d111a]/92 border border-[#d4af37]/60 rounded-xl p-3 sm:p-4 backdrop-blur-md shadow-2xl">
+                <div class="flex items-center justify-between mb-1">
+                    <span id="op-speaker" class="text-xs sm:text-sm font-bold text-[#d4af37]">プロローグ</span>
+                    <span id="op-progress" class="mono-font text-xs text-slate-400">SCENE 1 / 7</span>
+                </div>
+                <p id="op-subtitle" class="text-xs sm:text-base text-slate-100 leading-relaxed min-h-[3.3em]"></p>
+                <div class="flex justify-end mt-2">
+                    <button id="btn-op-next" onclick="nextOpeningScene()" class="px-4 py-1.5 rounded bg-[#9a7216] hover:bg-[#b8860b] text-white text-xs sm:text-sm font-bold transition">
+                        次へ ▶
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- [2] ゲームプレイ画面 -->
+        <section id="screen-game" class="hidden w-full h-full relative">
+            <canvas id="room-canvas" class="w-full h-full block cursor-pointer"></canvas>
+
+            <!-- 4面視点切り替えボタン（初期客室） -->
+            <div id="stage1-nav" class="hidden">
+                <button onclick="rotateStage1View(-1)" aria-label="左を向く" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-14 sm:w-12 sm:h-16 rounded-xl bg-black/70 hover:bg-[#2a2114]/90 border border-[#d4af37]/50 text-[#f3e5ab] text-xl flex items-center justify-center shadow-lg transition">
+                    ◀
+                </button>
+                <button onclick="rotateStage1View(1)" aria-label="右を向く" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-14 sm:w-12 sm:h-16 rounded-xl bg-black/70 hover:bg-[#2a2114]/90 border border-[#d4af37]/50 text-[#f3e5ab] text-xl flex items-center justify-center shadow-lg transition">
+                    ▶
+                </button>
+                <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex gap-1.5 bg-black/75 px-3 py-1 rounded-full border border-[#d4af37]/40">
+                    <button onclick="setStage1View(0)" id="s1-dot-0" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#b8860b] text-white">北壁</button>
+                    <button onclick="setStage1View(1)" id="s1-dot-1" class="px-2 py-0.5 rounded-full text-[11px] text-slate-400">東壁</button>
+                    <button onclick="setStage1View(2)" id="s1-dot-2" class="px-2 py-0.5 rounded-full text-[11px] text-slate-400">南壁</button>
+                    <button onclick="setStage1View(3)" id="s1-dot-3" class="px-2 py-0.5 rounded-full text-[11px] text-slate-400">西壁</button>
+                </div>
+            </div>
+
+            <!-- フロアマップ移動ボタン（洋館探索・地下エリア） -->
+            <div id="stage23-nav" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/85 px-4 py-1.5 rounded-full border border-[#d4af37]/60 shadow-xl backdrop-blur-sm">
+                <button onclick="openMapModal()" class="px-3 py-0.5 rounded-full bg-[#9a7216] hover:bg-[#b8860b] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                    <span>🗺️</span><span>フロアマップ移動</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- [3] 各種ギミック・ミニゲーム・マップ・手帖モーダル群 -->
+        <div id="modal-overlay" class="hidden absolute inset-0 z-30 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+            <div id="modal-box" class="w-full max-w-2xl bg-[#131722] border-2 border-[#d4af37]/60 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col max-h-[94%] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-[#d4af37]/30 pb-2 mb-3">
+                    <h2 id="modal-title" class="text-base sm:text-lg font-bold text-[#f3e5ab]">調査詳細</h2>
+                    <button onclick="closeModal()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm border border-slate-600">
+                        ✕ 閉じる
+                    </button>
+                </div>
+                <div id="modal-body" class="text-xs sm:text-sm text-slate-200 space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- [4] クリア画面 / エンディング画面 / タイムアップ画面 -->
+        <div id="result-overlay" class="hidden absolute inset-0 z-40 bg-black/94 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+            <div id="result-box" class="max-w-2xl w-full bg-gradient-to-b from-[#171c29] to-[#0b0e14] border-2 border-[#d4af37]/70 rounded-2xl p-4 sm:p-6 shadow-[0_0_60px_rgba(212,175,55,0.3)] my-auto">
+                <div id="result-icon" class="text-3xl sm:text-4xl mb-2 text-center">🚪✨</div>
+                <h2 id="result-title" class="text-xl sm:text-2xl font-bold text-[#f3e5ab] mb-3 text-center">結果</h2>
+                <div id="result-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4"></div>
+                <div id="result-actions" class="flex flex-col gap-2"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 下部UI：調査メッセージログ ＆ インベントリ -->
+    <footer id="game-footer" class="hidden w-full max-w-6xl grid grid-cols-1 md:grid-cols-12 gap-2.5 mt-2">
+        <div class="md:col-span-7 bg-[#11151f]/95 border border-[#d4af37]/40 rounded-xl p-3 shadow-lg flex flex-col justify-between min-h-[88px]">
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold tracking-widest text-[#d4af37]/80">INVESTIGATION LOG</span>
+                <span class="text-[11px] text-slate-400">濃霧が窓の外を覆っている…</span>
+            </div>
+            <p id="message-box" class="text-xs sm:text-sm text-[#f3e5ab] leading-relaxed">
+                観察眼と調査内容から謎を解こう。
+            </p>
+        </div>
+
+        <div class="md:col-span-5 bg-[#11151f]/95 border border-[#d4af37]/40 rounded-xl p-3 shadow-lg flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold tracking-widest text-[#d4af37]/80">INVENTORY（クリックで詳細）</span>
+                <span id="selected-item-badge" class="text-[11px] text-[#f3e5ab]"></span>
+            </div>
+            <div id="inventory-grid" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. Web Audio API 音響合成エンジン
+        // =========================================================================
+        const SoundEngine = {
+            ctx: null,
+            enabled: true,
+            bgmInterval: null,
+            bgmStep: 0,
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            toggle() {
+                this.enabled = !this.enabled;
+                document.getElementById('sound-icon').textContent = this.enabled ? '🔊' : '🔇';
+                document.getElementById('sound-label').textContent = this.enabled ? '音声 ON' : '音声 OFF';
+                if (!this.enabled) {
+                    this.stopBgm();
+                } else {
+                    this.init();
+                    this.playTone(523.25, 'sine', 0.1, 0.12);
+                    if (Game.stage > 0 && !Game.isPaused) this.startBgm();
+                }
+            },
+
+            playTone(freq, type = 'sine', duration = 0.2, volume = 0.15, delay = 0) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                } catch (e) {}
+            },
+
+            playNote(noteName, duration = 0.5, volume = 0.24, delay = 0) {
+                const map = {
+                    'C4': 261.63, 'C#4': 277.18, 'D4': 293.66, 'D#4': 311.13,
+                    'E4': 329.63, 'F4': 349.23, 'F#4': 369.99, 'G4': 392.00,
+                    'G#4': 415.30, 'A4': 440.00, 'A#4': 466.16, 'B4': 493.88, 'C5': 523.25
+                };
+                if (map[noteName]) {
+                    this.playTone(map[noteName], 'triangle', duration, volume, delay);
+                    this.playTone(map[noteName] * 2, 'sine', duration * 0.55, volume * 0.22, delay);
+                }
+            },
+
+            // 卓上オルゴールの4音旋律（E4 -> G4 -> B4 -> C5）
+            playMusicBoxMelody() {
+                if (!this.enabled) return;
+                const notes = ['E4', 'G4', 'B4', 'C5'];
+                notes.forEach((n, idx) => {
+                    this.playNote(n, 0.58, 0.24, idx * 0.65);
+                });
+            },
+
+            // 浴室の水滴音（3回再生用）
+            playWaterDrop(delay = 0) {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime + delay;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(860, now);
+                osc.frequency.exponentialRampToValueAtTime(1320, now + 0.11);
+                gain.gain.setValueAtTime(0.26, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            },
+
+            // ボイラー室の蒸気打音（6回再生用）
+            playPipeClank(delay = 0) {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime + delay;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.exponentialRampToValueAtTime(190, now + 0.16);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            },
+
+            // 応接間の柱時計の鐘（4回再生用）
+            playClockChime(delay = 0) {
+                if (!this.enabled) return;
+                this.playTone(659.25, 'sine', 0.35, 0.25, delay);
+                this.playTone(329.63, 'triangle', 0.35, 0.18, delay);
+            },
+
+            sfx(type) {
+                if (!this.enabled) return;
+                switch (type) {
+                    case 'click':
+                        this.playTone(320, 'triangle', 0.07, 0.12);
+                        break;
+                    case 'turn':
+                        this.playTone(170, 'sine', 0.12, 0.12);
+                        break;
+                    case 'item':
+                        this.playTone(523.25, 'sine', 0.15, 0.18, 0);
+                        this.playTone(659.25, 'sine', 0.15, 0.18, 0.09);
+                        this.playTone(783.99, 'sine', 0.35, 0.2, 0.18);
+                        break;
+                    case 'unlock':
+                        this.playTone(130.81, 'square', 0.2, 0.16, 0);
+                        this.playTone(196.00, 'square', 0.2, 0.16, 0.14);
+                        this.playTone(261.63, 'triangle', 0.45, 0.22, 0.28);
+                        break;
+                    case 'error':
+                        this.playTone(110, 'sawtooth', 0.18, 0.16, 0);
+                        this.playTone(92, 'sawtooth', 0.22, 0.16, 0.12);
+                        break;
+                    case 'tick':
+                        this.playTone(1100, 'sine', 0.035, 0.11, 0);
+                        break;
+                    case 'clear':
+                        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                            this.playTone(f, 'triangle', 0.5, 0.18, i * 0.13);
+                        });
+                        break;
+                }
+            },
+
+            startBgm() {
+                this.stopBgm();
+                if (!this.enabled) return;
+                const melody = [
+                    293.66, 0, 349.23, 440.00, 392.00, 0, 349.23, 329.63,
+                    293.66, 0, 261.63, 293.66, 220.00, 0, 0, 0
+                ];
+                this.bgmStep = 0;
+                this.bgmInterval = setInterval(() => {
+                    if (!this.enabled || Game.isPaused) return;
+                    const note = melody[this.bgmStep % melody.length];
+                    if (note > 0) {
+                        this.playTone(note, 'sine', 0.65, 0.035);
+                    }
+                    this.bgmStep++;
+                }, 540);
+            },
+
+            stopBgm() {
+                if (this.bgmInterval) {
+                    clearInterval(this.bgmInterval);
+                    this.bgmInterval = null;
+                }
+            }
+        };
+
+        // =========================================================================
+        // 2. ゲーム全体ステート管理
+        // =========================================================================
+        const Game = {
+            stage: 0,
+            isPaused: false,
+            remainingSec: 180,
+            timerId: null,
+            selectedItem: null,
+            inventory: [],
+            memos: [],
+            hotspots: [],
+
+            // ランク評価用調査フラグ
+            evidence: {
+                foundKenta: false,              // 健太の遺体（Stage1 北壁）
+                foundKurosaki: false,           // 黒崎部長の遺体（Stage2 2F機械修理場）
+                foundWomanBody: false,          // 謎の女性遺体（Stage2 2F 202号室）
+                evidenceWatchLeftHanded: false, // 201号室：美咲は左利きで右腕に腕時計を着ける記録
+                evidenceWomanLeftWatch: false,  // 202号室：遺体が左腕に腕時計を着けている確認
+                evidenceOldHeirloom: false,     // 202号室：過去の行方不明者の銀ロケット等の遺留品確認
+                isStage2AnomalyFound: false,    // Stage 2の違和感フラグ（上記3つ確認）
+                foundSecretPlan: false          // Stage 3の地下隠し部屋：美咲の偽装・犯行計画の決定的証拠
+            },
+
+            stats: {
+                startTime: 0
+            },
+
+            // Stage 1 ステート
+            s1: {
+                view: 0,
+                foundNote: false,
+                foundPocketWatch: false,
+                kentaDetailChecked: false,
+                codeDigits: [0, 0, 0, 0],
+                codeSolved: false,
+                lamps: [false, false, false, false]
+            },
+
+            // Stage 2 ステート
+            s2: {
+                room: 'hall_2f',
+                pianoSolved: false,
+                pianoBuffer: [],
+                pianoTarget: ['E4', 'G4', 'B4', 'C5'],
+                valveSolved: false,
+                valveInput: [0, 0, 0],
+                musicBoxWound: false
+            },
+
+            // Stage 3 ステート
+            s3: {
+                room: 'underground_hall',
+                quizSolved: false,
+                memorySolved: false,
+                simonSolved: false,
+                lightsOutSolved: false,
+                chestLetters: ['A', 'A', 'A']
+            }
+        };
+
+        const ITEMS = {
+            s1_note: {
+                id: 's1_note',
+                name: '古びた羊皮紙',
+                icon: '📜',
+                desc: '「刻まれし時を東の盤面に示し、青き灯のみを沈め残る三つの灯を掲げよ」と記されている。'
+            },
+            s1_watch: {
+                id: 's1_watch',
+                name: '止まった懐中時計',
+                icon: '⌚',
+                desc: '健太の手元から見つけた銀の懐中時計。短針は三つ目の刻み、長針は一巡りの手前に四半の余白を残す刻で止まっている。'
+            },
+            s2_record: {
+                id: 's2_record',
+                name: '真鍮のゼンマイ鍵',
+                icon: '🗝️',
+                desc: '修理場の工具箱の奥に落ちていた精密なゼンマイ回し。小さなオルゴールに合いそうだ。'
+            },
+            s2_misaki_diary: {
+                id: 's2_misaki_diary',
+                name: '美咲の合宿ノート',
+                icon: '📓',
+                desc: '201号室の荷物から見つけたノート。日程表や島の民俗学メモ、部員の予定などの雑記の中に、美咲自身が左利きで腕時計を右腕に着けている記述が紛れている。'
+            },
+            s3_frag1: {
+                id: 's3_frag1',
+                name: '文字断片【I】',
+                icon: '🧩',
+                desc: 'クイズ筐体から排出された金属プレート。「I ＝ B」と刻印されている。'
+            },
+            s3_frag2: {
+                id: 's3_frag2',
+                name: '文字断片【II】',
+                icon: '🧩',
+                desc: '神経衰弱盤の裏から出てきた金属プレート。「II ＝ E」と刻印されている。'
+            },
+            s3_frag3: {
+                id: 's3_frag3',
+                name: '文字断片【III】',
+                icon: '🧩',
+                desc: '電子回路装置から取り出した金属プレート。「III ＝ H」と刻印されている。'
+            },
+            s3_secret_file: {
+                id: 's3_secret_file',
+                name: '美咲の計画書と薬瓶',
+                icon: '🗂️',
+                desc: '地下の隠し部屋で発見した証拠一式。過去の行方不明者の遺体を身代わりにする手順、眠り薬の調合メモ、部員たちを館に閉じ込める詳細な計画書が綴られている。'
+            }
+        };
+
+        // =========================================================================
+        // 3. オープニングムービー演出
+        // =========================================================================
+        const OpeningScenes = [
+            {
+                speaker: 'モノローグ',
+                text: '大学のミステリー研究会に所属する俺は、悪天候による交通機関の乱れで集合に遅れ、ひとり遅れて連絡船に乗り込んだ。',
+                bg: 'sea'
+            },
+            {
+                speaker: 'モノローグ',
+                text: '霧の立ち込める孤島・霧ヶ島の船着き場に到着したのは、金曜日の夕暮れだった。老船長は「次の水曜日の朝に迎えに来る」と言い残し、船を出した。',
+                bg: 'captain'
+            },
+            {
+                speaker: '黒崎 誠（部長）',
+                text: '「おお、やっと着いたか！連絡が途絶えていたから心配していたぞ。さあ中へ入れ、健太も美咲も先に館へ入って調査を始めている」',
+                bg: 'reunion'
+            },
+            {
+                speaker: '健太（機械工学担当）',
+                text: '「いやあ、この洋館は電気設備もボイラーも相当古いみたいでね。俺がさっきから配線と時計の仕組みを調べていたところなんだ」',
+                bg: 'reunion'
+            },
+            {
+                speaker: '美咲（民俗学担当）',
+                text: '「それより聞いて。この島には不気味な噂があるの。かつてこの洋館を訪れた若い女性が行方不明になったことがあるんですって……」',
+                bg: 'reunion'
+            },
+            {
+                speaker: 'モノローグ',
+                text: '4人で言葉を交わしながら客室のソファに腰を下ろした瞬間、長旅の疲労と部屋の暖かさで急激に眠気が襲い、俺は意識を手放した――。',
+                bg: 'sleep'
+            },
+            {
+                speaker: 'モノローグ',
+                text: '……冷たい空気で目を覚ますと、周囲は四方を壁に囲まれた薄暗い客室だった。仲間の姿はなく、扉には外から鍵が掛けられている。',
+                bg: 'wake'
+            }
+        ];
+
+        let opIndex = 0;
+        let opTypingTimer = null;
+        let opCurrentText = '';
+        let opCharPos = 0;
+
+        function startNewGame() {
+            SoundEngine.init();
+            SoundEngine.sfx('click');
+            document.getElementById('screen-title').classList.add('hidden');
+            document.getElementById('screen-opening').classList.remove('hidden');
+            opIndex = 0;
+            playOpeningScene(0);
+        }
+
+        function playOpeningScene(idx) {
+            opIndex = idx;
+            const scene = OpeningScenes[idx];
+            document.getElementById('op-speaker').textContent = scene.speaker;
+            document.getElementById('op-progress').textContent = `SCENE ${idx + 1} / ${OpeningScenes.length}`;
+            const nextBtn = document.getElementById('btn-op-next');
+            nextBtn.textContent = (idx === OpeningScenes.length - 1) ? '意識を取り戻す' : '次へ ▶';
+
+            drawOpeningCanvas(scene.bg);
+
+            if (opTypingTimer) clearInterval(opTypingTimer);
+            opCurrentText = scene.text;
+            opCharPos = 0;
+            const subEl = document.getElementById('op-subtitle');
+            subEl.textContent = '';
+
+            opTypingTimer = setInterval(() => {
+                if (opCharPos < opCurrentText.length) {
+                    subEl.textContent += opCurrentText[opCharPos];
+                    opCharPos++;
+                    if (opCharPos % 3 === 0) SoundEngine.playTone(420, 'sine', 0.03, 0.04);
+                } else {
+                    clearInterval(opTypingTimer);
+                    opTypingTimer = null;
+                }
+            }, 30);
+        }
+
+        function nextOpeningScene() {
+            SoundEngine.sfx('click');
+            if (opTypingTimer) {
+                clearInterval(opTypingTimer);
+                opTypingTimer = null;
+                document.getElementById('op-subtitle').textContent = opCurrentText;
+                return;
+            }
+            if (opIndex < OpeningScenes.length - 1) {
+                playOpeningScene(opIndex + 1);
+            } else {
+                skipOpening();
+            }
+        }
+
+        function skipOpening() {
+            if (opTypingTimer) clearInterval(opTypingTimer);
+            SoundEngine.sfx('turn');
+            document.getElementById('screen-opening').classList.add('hidden');
+            startStage1();
+        }
+
+        function drawOpeningCanvas(bgType) {
+            const canvas = document.getElementById('op-canvas');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width || 960;
+            canvas.height = rect.height || 540;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.fillStyle = '#07090f';
+            ctx.fillRect(0, 0, w, h);
+
+            if (bgType === 'sea' || bgType === 'captain') {
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(0.55, '#1e293b');
+                grad.addColorStop(1, '#090d16');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.fillStyle = 'rgba(203, 213, 225, 0.14)';
+                ctx.beginPath();
+                ctx.arc(w * 0.25, h * 0.35, w * 0.18, 0, Math.PI * 2);
+                ctx.arc(w * 0.65, h * 0.4, w * 0.24, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#0f0c0a';
+                ctx.fillRect(0, h * 0.62, w * 0.55, h * 0.08);
+                if (bgType === 'captain') {
+                    ctx.fillStyle = '#1e1b18';
+                    ctx.beginPath();
+                    ctx.arc(w * 0.46, h * 0.44, h * 0.06, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillRect(w * 0.41, h * 0.5, w * 0.1, h * 0.15);
+                    ctx.fillStyle = '#d4af37';
+                    ctx.beginPath();
+                    ctx.arc(w * 0.52, h * 0.56, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (bgType === 'reunion') {
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#1e1610');
+                grad.addColorStop(1, '#0b0e14');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+
+                const fire = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.42, w * 0.38);
+                fire.addColorStop(0, 'rgba(212, 175, 55, 0.28)');
+                fire.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = fire;
+                ctx.fillRect(0, 0, w, h);
+
+                const members = [
+                    { x: 0.34, r: 0.052, h: 0.22 },
+                    { x: 0.50, r: 0.048, h: 0.20 },
+                    { x: 0.66, r: 0.046, h: 0.19 }
+                ];
+                members.forEach(m => {
+                    ctx.fillStyle = '#141722';
+                    ctx.beginPath();
+                    ctx.arc(w * m.x, h * 0.36, h * m.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillRect(w * (m.x - 0.045), h * 0.42, w * 0.09, h * m.h);
+                });
+            } else {
+                ctx.fillStyle = '#090b10';
+                ctx.fillRect(0, 0, w, h);
+                const rad = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.45, w * 0.45);
+                rad.addColorStop(0, 'rgba(212, 175, 55, 0.2)');
+                rad.addColorStop(1, 'rgba(0, 0, 0, 0.95)');
+                ctx.fillStyle = rad;
+                ctx.fillRect(0, 0, w, h);
+            }
+        }
+
+        // =========================================================================
+        // 4. 共通ゲームシステム（タイマー・手帖・インベントリ・証拠フラグ管理）
+        // =========================================================================
+        function showGameUI() {
+            document.getElementById('game-header').classList.remove('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('game-footer').classList.remove('hidden');
+            document.getElementById('result-overlay').classList.add('hidden');
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        function startTimer(seconds) {
+            if (Game.timerId) clearInterval(Game.timerId);
+            Game.remainingSec = seconds;
+            Game.isPaused = false;
+            updateTimerDisplay();
+
+            Game.timerId = setInterval(() => {
+                if (Game.isPaused) return;
+                Game.remainingSec--;
+                updateTimerDisplay();
+
+                if (Game.remainingSec > 0 && Game.remainingSec <= 60) {
+                    SoundEngine.sfx('tick');
+                }
+                if (Game.remainingSec <= 0) {
+                    Game.remainingSec = 0;
+                    clearInterval(Game.timerId);
+                    Game.isPaused = true;
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = String(Math.floor(Game.remainingSec / 60)).padStart(2, '0');
+            const s = String(Game.remainingSec % 60).padStart(2, '0');
+            const disp = document.getElementById('timer-display');
+            const box = document.getElementById('timer-box');
+            disp.textContent = `${m}:${s}`;
+            if (Game.remainingSec <= 60) {
+                box.classList.add('timer-urgent');
+            } else {
+                box.classList.remove('timer-urgent');
+            }
+        }
+
+        function handleTimeUp() {
+            SoundEngine.stopBgm();
+            SoundEngine.sfx('error');
+            closeModal();
+
+            const resOverlay = document.getElementById('result-overlay');
+            resOverlay.classList.remove('hidden');
+            document.getElementById('result-icon').textContent = '⏳🕯️💀';
+            document.getElementById('result-title').textContent = 'TIME UP - 調査失敗';
+
+            if (Game.stage === 1) {
+                document.getElementById('result-desc').innerHTML =
+                    '<p class="text-center">制限時間が経過し、濃霧が部屋の隙間から流れ込んできた……。<br>意識が遠のき、再び客室の床で目を覚ます。</p>';
+                document.getElementById('result-actions').innerHTML =
+                    '<button onclick="startStage1()" class="w-full py-3 rounded-xl bg-[#9a7216] hover:bg-[#b8860b] text-white font-bold">客室で目を覚ます</button>';
+            } else if (Game.stage === 2) {
+                document.getElementById('result-desc').innerHTML =
+                    '<p class="text-center">制限時間が経過した。開かずの扉の歯車が完全に焼き付き、館の奥から不気味な足音が迫ってくる……。</p>';
+                document.getElementById('result-actions').innerHTML =
+                    '<button onclick="startStage2()" class="w-full py-3 rounded-xl bg-[#9a7216] hover:bg-[#b8860b] text-white font-bold">2階廊下からやり直す</button>';
+            } else {
+                document.getElementById('result-desc').innerHTML =
+                    '<p class="text-center">制限時間が経過した。地下の祭壇が閉ざされ、洋館の出口は永遠に失われた……。</p>';
+                document.getElementById('result-actions').innerHTML =
+                    '<button onclick="startStage3()" class="w-full py-3 rounded-xl bg-[#9a7216] hover:bg-[#b8860b] text-white font-bold">地下通路からやり直す</button>';
+            }
+        }
+
+        function logMsg(text) {
+            document.getElementById('message-box').textContent = text;
+        }
+
+        function addItem(itemId) {
+            if (!Game.inventory.includes(itemId)) {
+                Game.inventory.push(itemId);
+                Game.selectedItem = itemId;
+                SoundEngine.sfx('item');
+                renderInventory();
+            }
+        }
+
+        function addMemo(title, body) {
+            if (!Game.memos.some(m => m.title === title)) {
+                Game.memos.push({ title, body });
+                document.getElementById('memo-count').textContent = Game.memos.length;
+            }
+        }
+
+        function updateStage2AnomalyFlag() {
+            if (
+                Game.evidence.evidenceWatchLeftHanded &&
+                Game.evidence.evidenceWomanLeftWatch &&
+                Game.evidence.evidenceOldHeirloom &&
+                !Game.evidence.isStage2AnomalyFound
+            ) {
+                Game.evidence.isStage2AnomalyFound = true;
+                addMemo(
+                    '202号室の遺体に関する強い違和感',
+                    '美咲は左利きでいつも右腕に腕時計を着けていたが、202号室の遺体は左腕に腕時計を着けており、さらに過去の行方不明者の銀ロケットを所持していた。この遺体は本当に美咲なのだろうか……？'
+                );
+            }
+        }
+
+        function renderInventory() {
+            const grid = document.getElementById('inventory-grid');
+            const badge = document.getElementById('selected-item-badge');
+            grid.innerHTML = '';
+
+            if (Game.inventory.length === 0) {
+                grid.innerHTML = '<span class="text-xs text-slate-500 py-2">所持品はありません</span>';
+                badge.textContent = '';
+                return;
+            }
+
+            Game.inventory.forEach(id => {
+                const item = ITEMS[id];
+                const isSel = Game.selectedItem === id;
+                const btn = document.createElement('button');
+                btn.className = `shrink-0 px-2.5 py-1.5 rounded-lg border text-left flex items-center gap-1.5 transition ${
+                    isSel
+                        ? 'bg-[#2a2114] border-[#d4af37] text-[#f3e5ab] shadow-[0_0_10px_rgba(212,175,55,0.35)]'
+                        : 'bg-[#0b0e14] border-slate-700 text-slate-300 hover:border-[#d4af37]/60'
+                }`;
+                btn.innerHTML = `<span class="text-base">${item.icon}</span><span class="text-xs font-bold">${item.name}</span>`;
+                btn.onclick = () => {
+                    SoundEngine.sfx('click');
+                    Game.selectedItem = id;
+                    renderInventory();
+                    logMsg(`【${item.name}】${item.desc}`);
+                };
+                grid.appendChild(btn);
+            });
+
+            if (Game.selectedItem && ITEMS[Game.selectedItem]) {
+                badge.textContent = `選択中: ${ITEMS[Game.selectedItem].name}`;
+            }
+        }
+
+        function openMemoModal() {
+            SoundEngine.sfx('click');
+            const listHtml = Game.memos.length === 0
+                ? '<p class="text-slate-400">まだ手帖に記録された情報はありません。</p>'
+                : Game.memos.map(m => `
+                    <div class="p-3 rounded-xl bg-[#0d111a] border border-[#d4af37]/40">
+                        <div class="text-xs font-bold text-[#d4af37] mb-1">■ ${m.title}</div>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${m.body}</p>
+                    </div>
+                `).join('');
+            openModal('📖 調査手帖（収集した手がかり）', listHtml);
+        }
+
+        function openModal(title, htmlContent) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = htmlContent;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        function toggleSound() {
+            SoundEngine.toggle();
+        }
+
+        function returnToTitle() {
+            SoundEngine.stopBgm();
+            if (Game.timerId) clearInterval(Game.timerId);
+            Game.stage = 0;
+            document.getElementById('game-header').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('game-footer').classList.add('hidden');
+            document.getElementById('result-overlay').classList.add('hidden');
+            document.getElementById('modal-overlay').classList.add('hidden');
+            document.getElementById('screen-title').classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // 5. STAGE 1：閉ざされた客室（4面ビュー・健太の遺体グラフィック・制限3分）
+        // =========================================================================
+        function startStage1() {
+            Game.stage = 1;
+            Game.stats.startTime = Date.now();
+            Game.inventory = [];
+            Game.memos = [];
+            Game.selectedItem = null;
+            Game.evidence = {
+                foundKenta: false,
+                foundKurosaki: false,
+                foundWomanBody: false,
+                evidenceWatchLeftHanded: false,
+                evidenceWomanLeftWatch: false,
+                evidenceOldHeirloom: false,
+                isStage2AnomalyFound: false,
+                foundSecretPlan: false
+            };
+            Game.s1 = {
+                view: 0,
+                foundNote: false,
+                foundPocketWatch: false,
+                kentaDetailChecked: false,
+                codeDigits: [0, 0, 0, 0],
+                codeSolved: false,
+                lamps: [false, false, false, false]
+            };
+
+            document.getElementById('memo-count').textContent = '0';
+            document.getElementById('stage1-nav').classList.remove('hidden');
+            document.getElementById('stage23-nav').classList.add('hidden');
+
+            showGameUI();
+            renderInventory();
+            setStage1View(0);
+            startTimer(180); // 制限時間3分 (180秒)
+            SoundEngine.startBgm();
+            logMsg('見知らぬ客室で目を覚ました。観察眼と調査内容から謎を解こう。');
+        }
+
+        function rotateStage1View(delta) {
+            const next = (Game.s1.view + delta + 4) % 4;
+            setStage1View(next);
+        }
+
+        function setStage1View(idx) {
+            SoundEngine.sfx('turn');
+            Game.s1.view = idx;
+            const names = ['閉ざされた客室（北壁）', '閉ざされた客室（東壁）', '閉ざされた客室（南壁）', '閉ざされた客室（西壁）'];
+            document.getElementById('location-title').textContent = names[idx];
+            for (let i = 0; i < 4; i++) {
+                const dot = document.getElementById(`s1-dot-${i}`);
+                dot.className = (i === idx)
+                    ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#b8860b] text-white'
+                    : 'px-2 py-0.5 rounded-full text-[11px] text-slate-400 hover:text-[#f3e5ab]';
+            }
+            renderCurrentRoom();
+        }
+
+        function renderStage1Canvas(ctx, w, h) {
+            Game.hotspots = [];
+            const v = Game.s1.view;
+
+            const wallGrad = ctx.createLinearGradient(0, 0, 0, h * 0.76);
+            wallGrad.addColorStop(0, '#131722');
+            wallGrad.addColorStop(1, '#1e2433');
+            ctx.fillStyle = wallGrad;
+            ctx.fillRect(0, 0, w, h * 0.76);
+
+            ctx.fillStyle = '#0b0e14';
+            ctx.fillRect(0, h * 0.76, w, h * 0.24);
+            ctx.strokeStyle = '#3b4254';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.76);
+            ctx.lineTo(w, h * 0.76);
+            ctx.stroke();
+
+            if (v === 0) {
+                // 振り子時計（3時45分で停止）
+                ctx.fillStyle = '#261b12';
+                ctx.fillRect(w * 0.12, h * 0.14, w * 0.14, h * 0.56);
+                ctx.strokeStyle = '#785a28';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(w * 0.12, h * 0.14, w * 0.14, h * 0.56);
+                ctx.fillStyle = '#f5f0e6';
+                ctx.beginPath();
+                ctx.arc(w * 0.19, h * 0.27, w * 0.045, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#18181b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.19, h * 0.27);
+                ctx.lineTo(w * 0.215, h * 0.27);
+                ctx.moveTo(w * 0.19, h * 0.27);
+                ctx.lineTo(w * 0.155, h * 0.27);
+                ctx.stroke();
+
+                Game.hotspots.push({
+                    x: w * 0.12, y: h * 0.14, w: w * 0.14, h: h * 0.56,
+                    onClick: () => {
+                        SoundEngine.sfx('click');
+                        addMemo('客室の振り子時計', '短針は三つ目の刻み、長針は一巡りの手前に四半の余白を残す刻で完全に止まっている。');
+                        logMsg('古びた振り子時計だ。短針は三つ目の刻み、長針は一巡りの手前に四半の余白を残す刻で止まっている。');
+                    }
+                });
+
+                // 書斎机
+                ctx.fillStyle = '#2c2017';
+                ctx.fillRect(w * 0.32, h * 0.54, w * 0.28, h * 0.22);
+                if (!Game.s1.foundNote) {
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.fillRect(w * 0.43, h * 0.51, w * 0.07, h * 0.03);
+                }
+                Game.hotspots.push({
+                    x: w * 0.32, y: h * 0.5, w: w * 0.28, h: h * 0.26,
+                    onClick: () => {
+                        if (!Game.s1.foundNote) {
+                            Game.s1.foundNote = true;
+                            addItem('s1_note');
+                            addMemo('机の上の羊皮紙', '「刻まれし時を東の盤面に示し、青き灯のみを沈め残る三つの灯を掲げよ」');
+                            logMsg('机の上から「古びた羊皮紙」を入手した！');
+                            renderCurrentRoom();
+                        } else {
+                            SoundEngine.sfx('click');
+                            logMsg('重厚なオーク材の机だ。引き出しは固く閉じている。');
+                        }
+                    }
+                });
+
+                // 健太の遺体（客室の床に倒れている人物グラフィックを視覚的に描画）
+                ctx.save();
+                // 床の影
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+                ctx.beginPath();
+                ctx.ellipse(w * 0.78, h * 0.85, w * 0.16, h * 0.035, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 脚と靴
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.moveTo(w * 0.80, h * 0.77);
+                ctx.lineTo(w * 0.91, h * 0.81);
+                ctx.lineTo(w * 0.90, h * 0.84);
+                ctx.lineTo(w * 0.79, h * 0.81);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#090d16';
+                ctx.beginPath();
+                ctx.ellipse(w * 0.915, h * 0.825, w * 0.018, h * 0.014, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 胴体（研究会のジャケット姿）
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.ellipse(w * 0.75, h * 0.78, w * 0.075, h * 0.038, -0.08, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // 投げ出された腕と手
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 8;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(w * 0.71, h * 0.78);
+                ctx.lineTo(w * 0.66, h * 0.82);
+                ctx.stroke();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.arc(w * 0.655, h * 0.825, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 頭部と髪
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.arc(w * 0.675, h * 0.755, h * 0.032, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(w * 0.672, h * 0.748, h * 0.033, Math.PI * 0.85, Math.PI * 2.05);
+                ctx.fill();
+
+                // 手元の銀の懐中時計のきらめき
+                if (!Game.s1.foundPocketWatch) {
+                    ctx.fillStyle = '#facc15';
+                    ctx.beginPath();
+                    ctx.arc(w * 0.642, h * 0.832, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                Game.hotspots.push({
+                    x: w * 0.63, y: h * 0.71, w: w * 0.30, h: h * 0.16,
+                    onClick: () => {
+                        Game.evidence.foundKenta = true;
+                        if (!Game.s1.foundPocketWatch) {
+                            Game.s1.foundPocketWatch = true;
+                            addItem('s1_watch');
+                            addMemo('客室の遺体（健太）', '機械工学担当の健太が床で冷たくなっている。手元から「止まった懐中時計」を見つけた。');
+                            logMsg('床に倒れているのは研究会の健太だ……すでに息絶えている。手元から「止まった懐中時計」を見つけた。');
+                            renderCurrentRoom();
+                        } else if (!Game.s1.kentaDetailChecked) {
+                            Game.s1.kentaDetailChecked = true;
+                            SoundEngine.sfx('click');
+                            addMemo('健太の遺体の詳細所見', '外傷や争った形跡はなく、まるで眠るように倒れている（薬物による昏睡・中毒の可能性）。ポケットには機械修理のメモや部活の所持品が残っていた。');
+                            logMsg('健太の遺体を詳しく調べた。外傷や争った形跡はなく眠るように倒れており、ポケットには機械修理のメモや部活の所持品が残されていた。');
+                        } else {
+                            SoundEngine.sfx('click');
+                            logMsg('健太の遺体だ。安らかな寝顔のまま冷たくなっている……。');
+                        }
+                    }
+                });
+
+            } else if (v === 1) {
+                // 東壁：4桁のアイコン暗号盤（アイコン ☀ ☽ ★ 🗝 のみ）
+                ctx.fillStyle = '#181d29';
+                ctx.fillRect(w * 0.16, h * 0.24, w * 0.22, h * 0.34);
+                ctx.strokeStyle = Game.s1.codeSolved ? '#22c55e' : '#d4af37';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(w * 0.16, h * 0.24, w * 0.22, h * 0.34);
+
+                ctx.fillStyle = '#f3e5ab';
+                ctx.font = `bold ${Math.floor(h * 0.045)}px serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText('☀   ☽   ★   🗝', w * 0.27, h * 0.35);
+
+                ctx.fillStyle = '#09090b';
+                ctx.fillRect(w * 0.19, h * 0.4, w * 0.16, h * 0.11);
+                ctx.fillStyle = Game.s1.codeSolved ? '#4ade80' : '#d4af37';
+                ctx.font = `bold ${Math.floor(h * 0.065)}px monospace`;
+                ctx.fillText(Game.s1.codeSolved ? 'OPEN' : Game.s1.codeDigits.join(''), w * 0.27, h * 0.48);
+
+                Game.hotspots.push({
+                    x: w * 0.16, y: h * 0.24, w: w * 0.22, h: h * 0.34,
+                    onClick: () => openStage1CodeModal()
+                });
+
+                // 4色ランプ台
+                ctx.fillStyle = '#2c2017';
+                ctx.fillRect(w * 0.46, h * 0.56, w * 0.42, h * 0.2);
+
+                const lampColors = ['#ef4444', '#38bdf8', '#4ade80', '#facc15'];
+                const dimColors = ['#451a1a', '#172554', '#14532d', '#422006'];
+
+                for (let i = 0; i < 4; i++) {
+                    const lx = w * (0.52 + i * 0.1);
+                    const ly = h * 0.47;
+                    const isOn = Game.s1.lamps[i];
+
+                    if (isOn) {
+                        const g = ctx.createRadialGradient(lx, ly, 4, lx, ly, w * 0.07);
+                        g.addColorStop(0, lampColors[i]);
+                        g.addColorStop(1, 'rgba(0,0,0,0)');
+                        ctx.fillStyle = g;
+                        ctx.beginPath();
+                        ctx.arc(lx, ly, w * 0.07, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.fillStyle = isOn ? lampColors[i] : dimColors[i];
+                    ctx.beginPath();
+                    ctx.moveTo(lx - w * 0.028, ly + h * 0.03);
+                    ctx.lineTo(lx + w * 0.028, ly + h * 0.03);
+                    ctx.lineTo(lx + w * 0.018, ly - h * 0.03);
+                    ctx.lineTo(lx - w * 0.018, ly - h * 0.03);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = '#785a28';
+                    ctx.fillRect(lx - 3, ly + h * 0.03, 6, h * 0.06);
+
+                    Game.hotspots.push({
+                        x: lx - w * 0.035, y: ly - h * 0.05, w: w * 0.07, h: h * 0.15,
+                        onClick: () => toggleStage1Lamp(i)
+                    });
+                }
+
+            } else if (v === 2) {
+                // 南壁：濃霧の窓と暖炉（ダミー探索）
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(w * 0.2, h * 0.16, w * 0.22, h * 0.42);
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 8;
+                ctx.strokeRect(w * 0.2, h * 0.16, w * 0.22, h * 0.42);
+                Game.hotspots.push({
+                    x: w * 0.2, y: h * 0.16, w: w * 0.22, h: h * 0.42,
+                    onClick: () => {
+                        SoundEngine.sfx('click');
+                        logMsg('窓の外は一面の濃霧だ。太い鉄格子が嵌められており、外へは出られない。');
+                    }
+                });
+
+                ctx.fillStyle = '#1e2433';
+                ctx.fillRect(w * 0.56, h * 0.34, w * 0.26, h * 0.42);
+                ctx.fillStyle = '#090b10';
+                ctx.fillRect(w * 0.61, h * 0.48, w * 0.16, h * 0.28);
+                Game.hotspots.push({
+                    x: w * 0.56, y: h * 0.34, w: w * 0.26, h: h * 0.42,
+                    onClick: () => {
+                        SoundEngine.sfx('click');
+                        logMsg('冷え切った暖炉だ。灰の中に燃え残った紙片があるが、判読できない。');
+                    }
+                });
+
+            } else if (v === 3) {
+                // 西壁：脱出ドア
+                ctx.fillStyle = '#261b12';
+                ctx.fillRect(w * 0.38, h * 0.15, w * 0.24, h * 0.61);
+                ctx.strokeStyle = '#785a28';
+                ctx.lineWidth = 6;
+                ctx.strokeRect(w * 0.38, h * 0.15, w * 0.24, h * 0.61);
+
+                ctx.fillStyle = Game.s1.codeSolved ? '#22c55e' : '#dc2626';
+                ctx.beginPath();
+                ctx.arc(w * 0.47, h * 0.22, 10, 0, Math.PI * 2);
+                ctx.fill();
+
+                const lampsMatch = Game.s1.lamps[0] && !Game.s1.lamps[1] && Game.s1.lamps[2] && Game.s1.lamps[3];
+                ctx.fillStyle = lampsMatch ? '#22c55e' : '#dc2626';
+                ctx.beginPath();
+                ctx.arc(w * 0.53, h * 0.22, 10, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#d4af37';
+                ctx.beginPath();
+                ctx.arc(w * 0.41, h * 0.48, 10, 0, Math.PI * 2);
+                ctx.fill();
+
+                Game.hotspots.push({
+                    x: w * 0.38, y: h * 0.15, w: w * 0.24, h: h * 0.61,
+                    onClick: () => {
+                        const okLamps = Game.s1.lamps[0] && !Game.s1.lamps[1] && Game.s1.lamps[2] && Game.s1.lamps[3];
+                        if (Game.s1.codeSolved && okLamps) {
+                            completeStage1();
+                        } else {
+                            SoundEngine.sfx('error');
+                            logMsg('扉には重厚な電子錠が掛かっている。扉上部の2つのランプが両方緑にならなければ開かないようだ。');
+                        }
+                    }
+                });
+            }
+        }
+
+        function openStage1CodeModal() {
+            SoundEngine.sfx('click');
+            if (Game.s1.codeSolved) {
+                logMsg('東壁の暗号盤はすでに解除されている。');
+                return;
+            }
+            const dialsHtml = [0, 1, 2, 3].map(i => `
+                <div class="flex flex-col items-center gap-1.5">
+                    <button onclick="stepS1Digit(${i}, 1)" class="w-12 py-1 rounded bg-slate-800 hover:bg-[#33291b] border border-[#d4af37]/50 text-[#f3e5ab] font-bold">▲</button>
+                    <div id="s1-digit-disp-${i}" class="mono-font w-12 h-14 flex items-center justify-center text-3xl font-bold bg-black border-2 border-[#d4af37] rounded-lg text-[#f3e5ab]">${Game.s1.codeDigits[i]}</div>
+                    <button onclick="stepS1Digit(${i}, -1)" class="w-12 py-1 rounded bg-slate-800 hover:bg-[#33291b] border border-[#d4af37]/50 text-[#f3e5ab] font-bold">▼</button>
+                </div>
+            `).join('');
+
+            const html = `
+                <div class="space-y-4 text-center">
+                    <div class="flex justify-center gap-3 text-2xl sm:text-3xl text-[#f3e5ab] bg-[#0b0e14] py-3 rounded-xl border border-[#d4af37]/40">
+                        <span class="w-12">☀</span>
+                        <span class="w-12">☽</span>
+                        <span class="w-12">★</span>
+                        <span class="w-12">🗝</span>
+                    </div>
+                    <div class="flex justify-center gap-3">${dialsHtml}</div>
+                    <button onclick="checkStage1Code()" class="w-full py-2.5 rounded-xl bg-[#9a7216] hover:bg-[#b8860b] text-white font-bold">
+                        解除を実行
+                    </button>
+                </div>
+            `;
+            openModal('東壁の4桁暗号盤', html);
+        }
+
+        function stepS1Digit(idx, delta) {
+            SoundEngine.sfx('click');
+            Game.s1.codeDigits[idx] = (Game.s1.codeDigits[idx] + delta + 10) % 10;
+            const el = document.getElementById(`s1-digit-disp-${idx}`);
+            if (el) el.textContent = Game.s1.codeDigits[idx];
+        }
+
+        function checkStage1Code() {
+            const code = Game.s1.codeDigits.join('');
+            if (code === '0345') {
+                Game.s1.codeSolved = true;
+                SoundEngine.sfx('unlock');
+                closeModal();
+                renderCurrentRoom();
+                logMsg('カチャリ……！暗号盤のロックが解除された！');
+            } else {
+                SoundEngine.sfx('error');
+                logMsg('ブザー音が鳴り響いた。数字が違っているようだ。');
+            }
+        }
+
+        function toggleStage1Lamp(idx) {
+            SoundEngine.sfx('click');
+            Game.s1.lamps[idx] = !Game.s1.lamps[idx];
+            renderCurrentRoom();
+            const ok = Game.s1.lamps[0] && !Game.s1.lamps[1] && Game.s1.lamps[2] && Game.s1.lamps[3];
+            if (ok && Game.s1.codeSolved) {
+                SoundEngine.sfx('unlock');
+                logMsg('西側の扉の方から重厚な解錠音が響いた！');
+            } else {
+                logMsg('燭台の灯りを切り替えた。');
+            }
+        }
+
+        function completeStage1() {
+            clearInterval(Game.timerId);
+            Game.isPaused = true;
+            SoundEngine.sfx('clear');
+            const resOverlay = document.getElementById('result-overlay');
+            resOverlay.classList.remove('hidden');
+            document.getElementById('result-icon').textContent = '🚪🕯️';
+            document.getElementById('result-title').textContent = '客室からの脱出成功';
+            document.getElementById('result-desc').innerHTML =
+                '<p>閉ざされた客室の扉を押し開けると、そこは洋館の2階廊下だった。<br>残る仲間である部長の黒崎と美咲の行方を追いながら、1階に立ちはだかる「開かずの扉」を突破しなければならない。</p>';
+            document.getElementById('result-actions').innerHTML =
+                '<button onclick="startStage2()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8c6b1f] to-[#b8860b] hover:from-[#a17b24] hover:to-[#ca9510] text-white font-bold">2階廊下へ進む</button>';
+        }
+
+        // =========================================================================
+        // 6. STAGE 2：洋館1階・2階探索（制限時間4分 / 240秒）
+        // =========================================================================
+        const Stage2Rooms = {
+            hall_2f: { name: '2階 中央廊下' },
+            guest_201: { name: '2階 201号室（客間）' },
+            guest_202: { name: '2階 202号室（客間）' },
+            guest_203: { name: '2階 203号室（客間）' },
+            guest_204: { name: '2階 204号室（客間）' },
+            repair_2f: { name: '2階 機械修理場' },
+            entrance_1f: { name: '1階 正面玄関ホール' },
+            parlor_1f: { name: '1階 応接間' },
+            kitchen_1f: { name: '1階 厨房' },
+            bath_1f: { name: '1階 浴室' },
+            shower_1f: { name: '1階 シャワー室' },
+            boiler_1f: { name: '1階 ボイラー室' },
+            small_1f: { name: '1階 調律・オルゴール小部屋' },
+            sealed_door: { name: '1階 最奥・開かずの扉' }
+        };
+
+        function startStage2() {
+            Game.stage = 2;
+            Game.s2 = {
+                room: 'hall_2f',
+                pianoSolved: false,
+                pianoBuffer: [],
+                pianoTarget: ['E4', 'G4', 'B4', 'C5'],
+                valveSolved: false,
+                valveInput: [0, 0, 0],
+                musicBoxWound: false
+            };
+
+            document.getElementById('stage1-nav').classList.add('hidden');
+            document.getElementById('stage23-nav').classList.remove('hidden');
+
+            showGameUI();
+            renderInventory();
+            moveStage2Room('hall_2f');
+            startTimer(240); // 制限時間4分 (240秒)
+            SoundEngine.startBgm();
+            logMsg('2階の廊下に出た。フロアマップで館内を探索しよう。');
+        }
+
+        function moveStage2Room(roomId) {
+            SoundEngine.sfx('turn');
+            Game.s2.room = roomId;
+            document.getElementById('location-title').textContent = Stage2Rooms[roomId].name;
+            renderCurrentRoom();
+        }
+
+        function openMapModal() {
+            SoundEngine.sfx('click');
+            if (Game.stage === 2) {
+                const rooms2F = ['hall_2f', 'guest_201', 'guest_202', 'guest_203', 'guest_204', 'repair_2f'];
+                const rooms1F = ['entrance_1f', 'parlor_1f', 'kitchen_1f', 'bath_1f', 'shower_1f', 'boiler_1f', 'small_1f', 'sealed_door'];
+
+                const makeBtns = (list) => list.map(id => {
+                    const active = Game.s2.room === id;
+                    return `<button onclick="closeModal(); moveStage2Room('${id}')" class="p-2 rounded-lg border text-left text-xs transition ${
+                        active ? 'bg-[#9a7216] border-[#f3e5ab] text-white font-bold' : 'bg-[#0b0e14] border-slate-700 hover:border-[#d4af37] text-slate-200'
+                    }">${Stage2Rooms[id].name}</button>`;
+                }).join('');
+
+                openModal('🗺️ 洋館フロアマップ（移動先を選択）', `
+                    <div class="space-y-3">
+                        <div>
+                            <div class="text-xs font-bold text-[#d4af37] mb-1.5">■ 2階フロア</div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${makeBtns(rooms2F)}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-[#d4af37] mb-1.5">■ 1階フロア</div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${makeBtns(rooms1F)}</div>
+                        </div>
+                    </div>
+                `);
+            } else if (Game.stage === 3) {
+                const s3List = [
+                    { id: 'underground_hall', label: '地下通路（階段下）' },
+                    { id: 'underground_game', label: '地下遊戯室（遊技台・祭壇石碑）' },
+                    { id: 'underground_archive', label: '地下資料室（隠し扉の装置）' },
+                    { id: 'underground_secret', label: Game.s3.lightsOutSolved ? '地下の隠し部屋（美咲の拠点）' : '地下の隠し部屋【施錠中】', locked: !Game.s3.lightsOutSolved },
+                    { id: 'chest_room', label: '2階 204号室（封印の宝箱）' }
+                ];
+
+                const btnsHtml = s3List.map(r => {
+                    const active = Game.s3.room === r.id;
+                    if (r.locked) {
+                        return `<button onclick="SoundEngine.sfx('error'); logMsg('地下資料室の隠し扉はまだ固く閉ざされている。')" class="p-3 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-500 text-left text-xs cursor-not-allowed">${r.label}</button>`;
+                    }
+                    return `<button onclick="closeModal(); moveStage3Room('${r.id}')" class="p-3 rounded-xl border text-left text-xs transition ${
+                        active ? 'bg-[#9a7216] border-[#f3e5ab] text-white font-bold' : 'bg-[#0b0e14] border-slate-700 hover:border-[#d4af37] text-slate-200'
+                    }">${r.label}</button>`;
+                }).join('');
+
+                openModal('🗺️ 地下エリア・洋館移動マップ', `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${btnsHtml}</div>
+                `);
+            }
+        }
+
+        function renderStage2Canvas(ctx, w, h) {
+            Game.hotspots = [];
+            const r = Game.s2.room;
+
+            ctx.fillStyle = '#131722';
+            ctx.fillRect(0, 0, w, h * 0.75);
+            ctx.fillStyle = '#0b0e14';
+            ctx.fillRect(0, h * 0.75, w, h * 0.25);
+
+            ctx.fillStyle = '#f3e5ab';
+            ctx.font = `bold ${Math.floor(h * 0.04)}px serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(Stage2Rooms[r].name, w * 0.5, h * 0.12);
+
+            if (r === 'hall_2f') {
+                drawClickableBox(ctx, w * 0.32, h * 0.28, w * 0.36, h * 0.32, '階段と廊下の案内板', () => {
+                    SoundEngine.sfx('click');
+                    logMsg('2階には4つの客間と機械修理場、1階には玄関・応接間・水回り・小部屋・開かずの扉がある。');
+                });
+            } else if (r === 'guest_201') {
+                // 201号室：美咲の荷物・手帳（大量の雑記の中に「左利きで右腕に腕時計」が紛れている形式）
+                drawClickableBox(ctx, w * 0.28, h * 0.3, w * 0.44, h * 0.34, '美咲の荷物と合宿ノート', () => {
+                    SoundEngine.sfx('click');
+                    Game.evidence.evidenceWatchLeftHanded = true;
+                    if (!Game.inventory.includes('s2_misaki_diary')) {
+                        addItem('s2_misaki_diary');
+                        addMemo('201号室：美咲の合宿ノート', 'スケジュールや民俗学メモなどの雑記の中に、美咲が左利きで腕時計を右腕に着けている記述があった。');
+                    }
+                    updateStage2AnomalyFlag();
+                    openModal('📓 201号室：美咲の荷物と合宿ノート', `
+                        <div class="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed bg-[#0b0e14] p-3.5 rounded-xl border border-[#d4af37]/40 max-h-64 overflow-y-auto">
+                            <p class="text-[#d4af37] font-bold">【合宿日程・備忘録メモ】</p>
+                            <p>・金曜17:30 霧ヶ島着。船長への帰路確認（水曜朝便）。</p>
+                            <p>・備品リスト：懐中電灯3本、予備乾電池、方位磁針、記録用カメラ、救急箱、携帯食料。</p>
+                            <p>・黒崎部長は1階応接間と玄関周辺の記録を担当。健太は配電盤とボイラー室の点検予定。</p>
+                            <p>・島の郷土史メモ：明治末期に霧ヶ島へ渡った若い女性が洋館滞在中に消息を絶った記録が村の役場に残っている。</p>
+                            <p>・個人メモ：左利きだから万年筆で縦書きすると袖がインクで汚れる。腕時計も右腕に着けているのに、机の角によくぶつけてしまう。</p>
+                            <p>・帰りの連絡船に乗る前に、船着き場近くの灯台跡も撮影しておくこと。</p>
+                        </div>
+                    `);
+                    logMsg('美咲の荷物と合宿ノートを調べた。雑多なスケジュールや調査メモがびっしりと書き込まれている。');
+                });
+            } else if (r === 'guest_202') {
+                // 202号室：謎の女性遺体（美咲か？と思わせつつ違和感証拠を確認）
+                drawClickableBox(ctx, w * 0.16, h * 0.3, w * 0.32, h * 0.34, '床に横たわる女性の遺体', () => {
+                    SoundEngine.sfx('click');
+                    Game.evidence.foundWomanBody = true;
+                    addMemo('202号室の女性遺体', '背格好も服装も美咲にそっくりな女性の遺体が横たわっている……まさか美咲なのか……！？');
+                    logMsg('床に女性の遺体が横たわっている……背格好も服装も、行方不明の美咲にそっくりだ。まさか美咲なのか……！？');
+                });
+                drawClickableBox(ctx, w * 0.52, h * 0.3, w * 0.32, h * 0.34, '女性遺体の手首と所持品を調べる', () => {
+                    SoundEngine.sfx('click');
+                    Game.evidence.foundWomanBody = true;
+                    Game.evidence.evidenceWomanLeftWatch = true;
+                    Game.evidence.evidenceOldHeirloom = true;
+                    addMemo('202号室の遺体の所持品', '遺体は左腕に腕時計を着けており、さらに首元にはかつて島で行方不明になった女性の遺留品と一致する古い銀のロケットが掛かっていた。');
+                    updateStage2AnomalyFlag();
+                    logMsg('遺体の手首と所持品を調べた。腕時計は左腕に着けられており、首元には古い時代の銀のロケットが掛かっている……。');
+                });
+            } else if (r === 'guest_203') {
+                drawClickableBox(ctx, w * 0.32, h * 0.32, w * 0.36, h * 0.3, '埃をかぶった譜面台', () => {
+                    SoundEngine.sfx('click');
+                    logMsg('譜面台の上には色褪せた白紙の五線紙が置かれているだけで、音符は何も書かれていない。');
+                });
+            } else if (r === 'guest_204') {
+                drawClickableBox(ctx, w * 0.3, h * 0.32, w * 0.4, h * 0.3, '天体図のタペストリーと黄金の宝箱', () => {
+                    SoundEngine.sfx('click');
+                    logMsg('壁には古い天体図のタペストリーが掛かり、床には封印された黄金の宝箱が置かれている。今はまだ開かないようだ。');
+                });
+            } else if (r === 'repair_2f') {
+                // 2階 機械修理場：黒崎部長の遺体 & 真鍮のゼンマイ鍵
+                drawClickableBox(ctx, w * 0.16, h * 0.32, w * 0.3, h * 0.34, '床に倒れた黒崎部長の遺体', () => {
+                    SoundEngine.sfx('click');
+                    Game.evidence.foundKurosaki = true;
+                    addMemo('機械修理場の遺体（黒崎誠）', '部長の黒崎誠が息絶えている。手元のメモに「開かずの扉は音と旋律の二重封印」と書き残されていた。');
+                    logMsg('部長の黒崎が倒れている……すでに冷たくなっている。傍らに「開かずの扉は音と旋律の二重封印」と走り書きがある。');
+                });
+                drawClickableBox(ctx, w * 0.54, h * 0.32, w * 0.3, h * 0.34, Game.inventory.includes('s2_record') ? '空の工具箱' : '工具箱の「真鍮のゼンマイ鍵」', () => {
+                    if (!Game.inventory.includes('s2_record')) {
+                        addItem('s2_record');
+                        logMsg('工具箱の奥から「真鍮のゼンマイ鍵」を見つけた！');
+                        renderCurrentRoom();
+                    } else {
+                        SoundEngine.sfx('click');
+                        logMsg('スパナや歯車が散乱する工具箱だ。');
+                    }
+                });
+            } else if (r === 'entrance_1f') {
+                drawClickableBox(ctx, w * 0.28, h * 0.26, w * 0.44, h * 0.4, '鉄鎖で封鎖された正面玄関扉', () => {
+                    SoundEngine.sfx('error');
+                    addMemo('正面玄関の封鎖', '正面玄関の大扉は太い鉄鎖と溶接された南京錠で完全に封じられており、外へは出られない。');
+                    logMsg('太い鉄鎖と溶接された南京錠で物理的に封鎖されている！ここからは脱出できない。');
+                });
+            } else if (r === 'parlor_1f') {
+                // 応接間：グランドピアノ & 柱時計の鐘（4回鳴る）
+                drawClickableBox(ctx, w * 0.15, h * 0.3, w * 0.36, h * 0.34, '黒檀のグランドピアノ', () => {
+                    openPianoModal();
+                });
+                drawClickableBox(ctx, w * 0.57, h * 0.28, w * 0.28, h * 0.36, '重厚な柱時計（振り子を揺らす）', () => {
+                    for (let i = 0; i < 4; i++) {
+                        SoundEngine.playClockChime(i * 0.55);
+                    }
+                    logMsg('柱時計の振り子を揺らすと、重々しい鐘の音が館内に響き渡った……。');
+                });
+            } else if (r === 'kitchen_1f') {
+                drawClickableBox(ctx, w * 0.3, h * 0.32, w * 0.4, h * 0.3, '錆びた調理台と銀食器', () => {
+                    SoundEngine.sfx('click');
+                    logMsg('長年使われていない厨房だ。埃をかぶった鍋が並んでいる。');
+                });
+            } else if (r === 'bath_1f') {
+                // 浴室：蛇口の水滴音（3回再生）
+                drawClickableBox(ctx, w * 0.28, h * 0.3, w * 0.44, h * 0.34, '大理石の浴槽と真鍮の蛇口（調べる）', () => {
+                    for (let i = 0; i < 3; i++) {
+                        SoundEngine.playWaterDrop(i * 0.52);
+                    }
+                    logMsg('蛇口の栓をひねると、静まり返った浴室に水滴の落ちる音が反響した……。');
+                });
+            } else if (r === 'shower_1f') {
+                drawClickableBox(ctx, w * 0.3, h * 0.32, w * 0.4, h * 0.3, '曇りガラスのシャワーブース', () => {
+                    SoundEngine.sfx('click');
+                    logMsg('水道の元栓が閉まっており、水は一滴も出ない。');
+                });
+            } else if (r === 'boiler_1f') {
+                // ボイラー室：蒸気管の打音（6回再生）
+                drawClickableBox(ctx, w * 0.28, h * 0.3, w * 0.44, h * 0.34, '古い蒸気ボイラーと圧力弁（調べる）', () => {
+                    for (let i = 0; i < 6; i++) {
+                        SoundEngine.playPipeClank(i * 0.45);
+                    }
+                    logMsg('ボイラーの弁を回すと、鉄管を叩くような鋭い蒸気音が鳴り響いた……。');
+                });
+            } else if (r === 'small_1f') {
+                // 調律・オルゴール小部屋：卓上オルゴールの音色のみ
+                drawClickableBox(ctx, w * 0.28, h * 0.3, w * 0.44, h * 0.34, '古びた卓上オルゴール', () => {
+                    if (Game.inventory.includes('s2_record') || Game.s2.musicBoxWound) {
+                        Game.s2.musicBoxWound = true;
+                        SoundEngine.playMusicBoxMelody();
+                        logMsg('ゼンマイ鍵を差し込んで回すと、澄んだ旋律が静かに流れ出した……。');
+                    } else {
+                        SoundEngine.sfx('error');
+                        logMsg('ゼンマイが巻かれておらず動かない。精密なゼンマイ鍵が必要だ。');
+                    }
+                });
+            } else if (r === 'sealed_door') {
+                drawClickableBox(ctx, w * 0.26, h * 0.24, w * 0.48, h * 0.44, '重厚な「開かずの扉」と3連ダイヤル', () => {
+                    openSealedDoorModal();
+                });
+            }
+        }
+
+        function drawClickableBox(ctx, x, y, w, h, label, onClick) {
+            ctx.fillStyle = '#1a2030';
+            ctx.fillRect(x, y, w, h);
+            ctx.strokeStyle = '#d4af37';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(x, y, w, h);
+
+            ctx.fillStyle = '#f3e5ab';
+            ctx.font = `bold ${Math.floor(h * 0.11)}px serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(label, x + w * 0.5, y + h * 0.52);
+
+            Game.hotspots.push({ x, y, w, h, onClick });
+        }
+
+        // グランドピアノモーダル
+        function openPianoModal() {
+            SoundEngine.sfx('click');
+            if (Game.s2.pianoSolved) {
+                logMsg('ピアノの旋律封印はすでに解除されている。');
+                return;
+            }
+            Game.s2.pianoBuffer = [];
+            const whiteNotes = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+            const keysHtml = whiteNotes.map(n => `
+                <button onclick="pressPianoKey('${n}')" class="piano-key-white flex-1 h-40 sm:h-48 focus:outline-none"></button>
+            `).join('');
+
+            openModal('🎹 グランドピアノ', `
+                <div class="space-y-4">
+                    <div id="piano-dots" class="flex justify-center gap-3 text-lg text-[#d4af37]">
+                        <span>○</span><span>○</span><span>○</span><span>○</span>
+                    </div>
+                    <div class="relative flex gap-1.5 bg-[#0b0e14] p-3 rounded-xl border border-[#d4af37]/40">
+                        ${keysHtml}
+                        <button onclick="pressPianoKey('C#4')" class="piano-key-black absolute top-3 left-[11%] w-[7%] h-24 sm:h-28"></button>
+                        <button onclick="pressPianoKey('D#4')" class="piano-key-black absolute top-3 left-[23%] w-[7%] h-24 sm:h-28"></button>
+                        <button onclick="pressPianoKey('F#4')" class="piano-key-black absolute top-3 left-[47%] w-[7%] h-24 sm:h-28"></button>
+                        <button onclick="pressPianoKey('G#4')" class="piano-key-black absolute top-3 left-[59%] w-[7%] h-24 sm:h-28"></button>
+                        <button onclick="pressPianoKey('A#4')" class="piano-key-black absolute top-3 left-[71%] w-[7%] h-24 sm:h-28"></button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function pressPianoKey(note) {
+            SoundEngine.playNote(note, 0.48, 0.25, 0);
+            Game.s2.pianoBuffer.push(note);
+
+            const dotsEl = document.getElementById('piano-dots');
+            if (dotsEl) {
+                dotsEl.innerHTML = [0, 1, 2, 3].map(i =>
+                    i < Game.s2.pianoBuffer.length ? '<span class="text-[#f3e5ab]">●</span>' : '<span>○</span>'
+                ).join('');
+            }
+
+            if (Game.s2.pianoBuffer.length === 4) {
+                const ok = Game.s2.pianoBuffer.every((val, idx) => val === Game.s2.pianoTarget[idx]);
+                if (ok) {
+                    Game.s2.pianoSolved = true;
+                    setTimeout(() => {
+                        SoundEngine.sfx('unlock');
+                        closeModal();
+                        checkStage2Clear();
+                        logMsg('ピアノの奥で重厚な歯車が噛み合い、第一の封印が解かれた！');
+                    }, 300);
+                } else {
+                    setTimeout(() => {
+                        SoundEngine.sfx('error');
+                        Game.s2.pianoBuffer = [];
+                        if (dotsEl) dotsEl.innerHTML = '<span>○</span><span>○</span><span>○</span><span>○</span>';
+                        logMsg('不協和音が響き、鍵盤がリセットされた。');
+                    }, 300);
+                }
+            }
+        }
+
+        // 開かずの扉 3連ダイヤルモーダル
+        function openSealedDoorModal() {
+            SoundEngine.sfx('click');
+            const pStatus = Game.s2.pianoSolved
+                ? '<span class="text-emerald-400 font-bold">解除済み</span>'
+                : '<span class="text-red-400 font-bold">未解除</span>';
+            const vStatus = Game.s2.valveSolved
+                ? '<span class="text-emerald-400 font-bold">解除済み</span>'
+                : '<span class="text-red-400 font-bold">未解除</span>';
+
+            const valveDials = [0, 1, 2].map(i => `
+                <div class="flex flex-col items-center gap-1.5">
+                    <span class="text-lg">${['💧', '💨', '🔔'][i]}</span>
+                    <button onclick="stepValveDigit(${i}, 1)" class="w-12 py-1 rounded bg-slate-800 hover:bg-[#33291b] border border-[#d4af37]/50 text-[#f3e5ab] font-bold">▲</button>
+                    <div id="valve-disp-${i}" class="mono-font w-12 h-14 flex items-center justify-center text-3xl font-bold bg-black border-2 border-[#d4af37] rounded-lg text-[#f3e5ab]">${Game.s2.valveInput[i]}</div>
+                    <button onclick="stepValveDigit(${i}, -1)" class="w-12 py-1 rounded bg-slate-800 hover:bg-[#33291b] border border-[#d4af37]/50 text-[#f3e5ab] font-bold">▼</button>
+                </div>
+            `).join('');
+
+            openModal('🚪 開かずの扉 - 二重封印機構', `
+                <div class="space-y-4 text-center">
+                    <div class="grid grid-cols-2 gap-2 bg-[#0b0e14] p-3 rounded-xl border border-[#d4af37]/40 text-xs">
+                        <div>旋律封印：${pStatus}</div>
+                        <div>圧力封印：${vStatus}</div>
+                    </div>
+                    <div class="flex justify-center gap-5">${valveDials}</div>
+                    <button onclick="checkSealedDoorValve()" class="w-full py-2.5 rounded-xl bg-[#9a7216] hover:bg-[#b8860b] text-white font-bold">
+                        圧力弁を確定する
+                    </button>
+                </div>
+            `);
+        }
+
+        function stepValveDigit(idx, delta) {
+            SoundEngine.sfx('click');
+            Game.s2.valveInput[idx] = (Game.s2.valveInput[idx] + delta + 10) % 10;
+            const el = document.getElementById(`valve-disp-${idx}`);
+            if (el) el.textContent = Game.s2.valveInput[idx];
+        }
+
+        function checkSealedDoorValve() {
+            const [v0, v1, v2] = Game.s2.valveInput;
+            if (v0 === 3 && v1 === 6 && v2 === 4) {
+                Game.s2.valveSolved = true;
+                SoundEngine.sfx('unlock');
+                closeModal();
+                if (!checkStage2Clear()) {
+                    logMsg('圧力弁のロックが外れた！あとはもう一つの封印を解けば扉が開くはずだ。');
+                }
+            } else {
+                SoundEngine.sfx('error');
+                logMsg('蒸気が逆流し、圧力ダイヤルは噛み合わなかった。');
+            }
+        }
+
+        function checkStage2Clear() {
+            if (Game.s2.pianoSolved && Game.s2.valveSolved) {
+                clearInterval(Game.timerId);
+                Game.isPaused = true;
+                SoundEngine.sfx('clear');
+                const resOverlay = document.getElementById('result-overlay');
+                resOverlay.classList.remove('hidden');
+                document.getElementById('result-icon').textContent = '⚙️🚪✨';
+                document.getElementById('result-title').textContent = '開かずの扉 突破';
+                document.getElementById('result-desc').innerHTML =
+                    '<p>重厚な鉄扉が地響きとともに開き、地下へと続く石階段が現れた。<br>冷たい空気の漂う地下通路の奥には、複数の部屋が続いているようだ……。</p>';
+                document.getElementById('result-actions').innerHTML =
+                    '<button onclick="startStage3()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8c6b1f] to-[#b8860b] hover:from-[#a17b24] hover:to-[#ca9510] text-white font-bold">地下へ降りる</button>';
+                return true;
+            }
+            return false;
+        }
+
+        // =========================================================================
+        // 7. STAGE 3：地下エリア（複数部屋・25マス神経衰弱・ライツアウト・秘密拠点）
+        // =========================================================================
+        const QuizPool = [
+            { q: 'この洋館が建つ孤島の名前は？', choices: ['霧ヶ島', '月影島', '黒潮島'], ans: 0 },
+            { q: '主人公が島に到着してから、老船長が迎えに来るのは何日後か？', choices: ['3日後', '5日後', '7日後'], ans: 1 },
+            { q: 'ミステリー研究会の部長の名前は？', choices: ['黒崎誠', '健太', '霧島蓮'], ans: 0 },
+            { q: 'ミステリー研究会で機械工学が得意だったメンバーは？', choices: ['美咲', '黒崎誠', '健太'], ans: 2 },
+            { q: 'ミステリー研究会で民俗学を担当していたメンバーは？', choices: ['美咲', '健太', '黒崎誠'], ans: 0 },
+            { q: '最初の客室で息絶えていたメンバーは誰か？', choices: ['黒崎誠', '美咲', '健太'], ans: 2 },
+            { q: '1階の正面玄関から脱出できなかった理由は？', choices: ['鉄鎖と溶接された南京錠で封鎖されていた', '外が断崖絶壁だった', '電子パスワードが不明だった'], ans: 0 },
+            { q: '客室の振り子時計と健太の懐中時計が止まっていた時刻は？', choices: ['2時30分', '3時45分', '4時15分'], ans: 1 },
+            { q: '今回の孤島での合宿の目的は何か？', choices: ['古い洋館と島の伝承の調査', '宝探しの競技会', '天体観測の合宿'], ans: 0 },
+            { q: '洋館に到着した際、美咲が語ったこの島の不気味な噂とは？', choices: ['洋館を訪れた若い女性が行方不明になった噂', '船が二度と戻らなくなる噂', '地下に黄金が眠る噂'], ans: 0 }
+        ];
+
+        function startStage3() {
+            Game.stage = 3;
+            Game.s3 = {
+                room: 'underground_hall',
+                quizSolved: false,
+                memorySolved: false,
+                simonSolved: false,
+                lightsOutSolved: false,
+                chestLetters: ['A', 'A', 'A']
+            };
+
+            document.getElementById('stage1-nav').classList.add('hidden');
+            document.getElementById('stage23-nav').classList.remove('hidden');
+
+            showGameUI();
+            renderInventory();
+            moveStage3Room('underground_hall');
+            startTimer(300); // 制限時間5分 (300秒)
+            SoundEngine.startBgm();
+            logMsg('地下通路に降り立った。地下遊戯室や地下資料室、そして2階204号室へ移動できる。');
+        }
+
+        function moveStage3Room(roomId) {
+            SoundEngine.sfx('turn');
+            Game.s3.room = roomId;
+            const titleMap = {
+                underground_hall: '地下通路（階段下）',
+                underground_game: '地下遊戯室',
+                underground_archive: '地下資料室',
+                underground_secret: '地下の隠し部屋',
+                chest_room: '2階 204号室（封印の宝箱）'
+            };
+            document.getElementById('location-title').textContent = titleMap[roomId];
+            renderCurrentRoom();
+        }
+
+        function renderStage3Canvas(ctx, w, h) {
+            Game.hotspots = [];
+            ctx.fillStyle = '#111521';
+            ctx.fillRect(0, 0, w, h * 0.76);
+            ctx.fillStyle = '#090b12';
+            ctx.fillRect(0, h * 0.76, w, h * 0.24);
+
+            const r = Game.s3.room;
+
+            if (r === 'underground_hall') {
+                drawClickableBox(ctx, w * 0.16, h * 0.28, w * 0.3, h * 0.34, '壁面の館内構造図', () => {
+                    SoundEngine.sfx('click');
+                    logMsg('地下通路からは「地下遊戯室」と「地下資料室」へ通じており、階段を上れば2階204号室へ戻れる。');
+                });
+                drawClickableBox(ctx, w * 0.54, h * 0.28, w * 0.3, h * 0.34, '石壁の古い記録板', () => {
+                    SoundEngine.sfx('click');
+                    logMsg('「遊戯の間に三つの断片、資料の間の奥に閉ざされし戸あり」と刻まれている。');
+                });
+            } else if (r === 'underground_game') {
+                drawClickableBox(ctx, w * 0.08, h * 0.24, w * 0.25, h * 0.36,
+                    Game.s3.quizSolved ? 'クイズ筐体【攻略済】' : 'クイズ筐体',
+                    () => openQuizModal());
+
+                drawClickableBox(ctx, w * 0.375, h * 0.24, w * 0.25, h * 0.36,
+                    Game.s3.memorySolved ? '神経衰弱盤【攻略済】' : '神経衰弱盤',
+                    () => openMemoryModal());
+
+                drawClickableBox(ctx, w * 0.67, h * 0.24, w * 0.25, h * 0.36,
+                    Game.s3.simonSolved ? '記憶電子回路【攻略済】' : '記憶電子回路',
+                    () => openSimonModal());
+
+                drawClickableBox(ctx, w * 0.25, h * 0.65, w * 0.5, h * 0.17, '中央の祭壇石碑を調べる', () => {
+                    SoundEngine.sfx('click');
+                    addMemo('祭壇石碑の碑文', '「三つの遊技より得しI・II・IIIの文字を、アルファベット順にてそれぞれ二つ先へと進めよ。真の三文字が2階204号室の宝箱を開く」');
+                    logMsg('石碑に「三つの遊技より得しI・II・IIIの文字を、アルファベット順にてそれぞれ二つ先へと進めよ。真の三文字が2階204号室の宝箱を開く」と刻まれている。');
+                });
+            } else if (r === 'underground_archive') {
+                drawClickableBox(ctx, w * 0.14, h * 0.28, w * 0.32, h * 0.36, '古い郷土資料の書架', () => {
+                    SoundEngine.sfx('click');
+                    logMsg('明治末期の霧ヶ島に関する古い調査資料が並んでいる。誰かが最近読み返した形跡がある……。');
+                });
+                drawClickableBox(ctx, w * 0.54, h * 0.28, w * 0.32, h * 0.36,
+                    Game.s3.lightsOutSolved ? '隠し扉【解錠済】' : '隠し扉の連動スイッチ装置',
+                    () => openLightsOutModal());
+            } else if (r === 'underground_secret') {
+                drawClickableBox(ctx, w * 0.25, h * 0.26, w * 0.5, h * 0.4, '机上の計画書と薬瓶を調べる', () => {
+                    Game.evidence.foundSecretPlan = true;
+                    addItem('s3_secret_file');
+                    addMemo('地下隠し部屋の決定的証拠', '美咲の筆跡で書かれた計画書と眠り薬の瓶を発見。過去の行方不明者の遺体を身代わりに偽装し、部員たちを陥れる計画が詳細に記されていた。');
+                    openModal('🗂️ 地下の隠し部屋：発見された計画書', `
+                        <div class="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed bg-[#0b0e14] p-3.5 rounded-xl border border-[#d4af37]/40">
+                            <p class="text-[#d4af37] font-bold">【発見された資料の内容】</p>
+                            <p>・美咲の筆跡で綴られたノートには、霧ヶ島の行方不明伝承を模倣して部員たちを館に閉じ込め、眠り薬を用いて始末する計画が詳細に記されていた。</p>
+                            <p>・さらに、かつて行方不明になった女性の白骨・遺体に自身の服を着せて202号室に配置し、自分が犠牲になったように見せかけて水曜日の朝に逃亡する身代わり偽装の手順まで記されている。</p>
+                        </div>
+                    `);
+                    logMsg('地下の隠し部屋で「美咲の計画書と薬瓶」を発見した！すべての真相がここに記されている……。');
+                });
+            } else if (r === 'chest_room') {
+                drawClickableBox(ctx, w * 0.28, h * 0.28, w * 0.44, h * 0.4, '封印された黄金の宝箱', () => {
+                    openFinalChestModal();
+                });
+            }
+        }
+
+        // 遊技1：クイズ3問正解せよ
+        let currentQuizSet = [];
+        let currentQuizStep = 0;
+
+        function openQuizModal() {
+            SoundEngine.sfx('click');
+            if (Game.s3.quizSolved) {
+                logMsg('クイズ筐体はすでに攻略済みだ（断片 I ＝ B）。');
+                return;
+            }
+            const shuffled = [...QuizPool].sort(() => Math.random() - 0.5);
+            currentQuizSet = shuffled.slice(0, 3);
+            currentQuizStep = 0;
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const item = currentQuizSet[currentQuizStep];
+            const btns = item.choices.map((c, idx) => `
+                <button onclick="answerQuiz(${idx})" class="w-full p-2.5 rounded-lg bg-[#0b0e14] hover:bg-[#33291b] border border-[#d4af37]/50 text-left text-xs sm:text-sm text-[#f3e5ab] transition">
+                    ${idx + 1}. ${c}
+                </button>
+            `).join('');
+
+            openModal(`❓ クイズ3問正解せよ（第 ${currentQuizStep + 1} / 3 問）`, `
+                <div class="space-y-3">
+                    <p class="text-sm sm:text-base font-bold text-[#f3e5ab]">${item.q}</p>
+                    <div class="space-y-2">${btns}</div>
+                </div>
+            `);
+        }
+
+        function answerQuiz(choiceIdx) {
+            const item = currentQuizSet[currentQuizStep];
+            if (choiceIdx === item.ans) {
+                SoundEngine.sfx('item');
+                currentQuizStep++;
+                if (currentQuizStep >= 3) {
+                    Game.s3.quizSolved = true;
+                    addItem('s3_frag1');
+                    addMemo('文字断片【I】', 'I ＝ B');
+                    closeModal();
+                    renderCurrentRoom();
+                    logMsg('クイズ筐体を攻略し、「文字断片【I】」を入手した！');
+                } else {
+                    renderQuizQuestion();
+                }
+            } else {
+                SoundEngine.sfx('error');
+                closeModal();
+                logMsg('不正解！クイズ筐体がリセットされた。');
+            }
+        }
+
+        // 遊技2：神経衰弱盤（5×5・計25マス、12ペア24枚＋中央1枚最初からオープン）
+        let memCards = [];
+        let memFlipped = [];
+        let memMatched = 0;
+
+        function openMemoryModal() {
+            SoundEngine.sfx('click');
+            if (Game.s3.memorySolved) {
+                logMsg('神経衰弱盤はすでに攻略済みだ（断片 II ＝ E）。');
+                return;
+            }
+            const pairSymbols = ['🕯️', '🗝️', '🌙', '⏳', '⚖️', '🕰️', '📜', '🔮', '🧭', '🔔', '👑', '⚓'];
+            const deck24 = [...pairSymbols, ...pairSymbols].sort(() => Math.random() - 0.5);
+
+            // インデックス12（中央）に余り1枚「👁️」を配置し、最初からオープン
+            memCards = [];
+            let dIdx = 0;
+            for (let i = 0; i < 25; i++) {
+                if (i === 12) {
+                    memCards.push('👁️');
+                } else {
+                    memCards.push(deck24[dIdx++]);
+                }
+            }
+            memFlipped = [];
+            memMatched = 0;
+            renderMemoryBoard();
+        }
+
+        function renderMemoryBoard() {
+            const gridHtml = memCards.map((sym, idx) => {
+                if (idx === 12) {
+                    return `<div class="h-11 sm:h-13 rounded-lg bg-[#2a2114] border-2 border-[#d4af37] text-lg sm:text-xl flex items-center justify-center text-[#f3e5ab]">${sym}</div>`;
+                }
+                return `
+                    <button id="mem-card-${idx}" onclick="flipMemCard(${idx})" class="h-11 sm:h-13 rounded-lg bg-[#1a2030] border border-[#d4af37]/50 text-lg sm:text-xl flex items-center justify-center font-bold text-[#f3e5ab] transition">
+                        ？
+                    </button>
+                `;
+            }).join('');
+
+            openModal('🃏 神経衰弱盤（すべての対を揃えよ）', `
+                <div class="grid grid-cols-5 gap-1.5 sm:gap-2">${gridHtml}</div>
+            `);
+        }
+
+        function flipMemCard(idx) {
+            if (idx === 12 || memFlipped.length >= 2 || memFlipped.includes(idx)) return;
+            const btn = document.getElementById(`mem-card-${idx}`);
+            if (!btn || btn.dataset.done === '1') return;
+
+            SoundEngine.sfx('click');
+            btn.textContent = memCards[idx];
+            btn.classList.add('bg-[#33291b]');
+            memFlipped.push(idx);
+
+            if (memFlipped.length === 2) {
+                const [a, b] = memFlipped;
+                if (memCards[a] === memCards[b]) {
+                    SoundEngine.sfx('item');
+                    document.getElementById(`mem-card-${a}`).dataset.done = '1';
+                    document.getElementById(`mem-card-${b}`).dataset.done = '1';
+                    memFlipped = [];
+                    memMatched++;
+                    if (memMatched === 12) {
+                        Game.s3.memorySolved = true;
+                        addItem('s3_frag2');
+                        addMemo('文字断片【II】', 'II ＝ E');
+                        setTimeout(() => {
+                            closeModal();
+                            renderCurrentRoom();
+                            logMsg('神経衰弱盤を攻略し、「文字断片【II】」を入手した！');
+                        }, 350);
+                    }
+                } else {
+                    setTimeout(() => {
+                        SoundEngine.sfx('error');
+                        const ba = document.getElementById(`mem-card-${a}`);
+                        const bb = document.getElementById(`mem-card-${b}`);
+                        if (ba) { ba.textContent = '？'; ba.classList.remove('bg-[#33291b]'); }
+                        if (bb) { bb.textContent = '？'; bb.classList.remove('bg-[#33291b]'); }
+                        memFlipped = [];
+                    }, 500);
+                }
+            }
+        }
+
+        // 遊技3：記憶電子回路
+        let simonSeq = [];
+        let simonUser = [];
+        let simonLock = false;
+
+        function openSimonModal() {
+            SoundEngine.sfx('click');
+            if (Game.s3.simonSolved) {
+                logMsg('記憶電子回路はすでに攻略済みだ（断片 III ＝ H）。');
+                return;
+            }
+            simonSeq = [0, 1, 2, 3, 4].map(() => Math.floor(Math.random() * 4));
+            simonUser = [];
+            simonLock = true;
+
+            const colors = ['bg-red-700', 'bg-sky-700', 'bg-emerald-700', 'bg-amber-600'];
+            const btns = [0, 1, 2, 3].map(i => `
+                <button id="simon-btn-${i}" onclick="pressSimon(${i})" class="h-20 sm:h-24 rounded-xl ${colors[i]} opacity-45 border-2 border-white/20 transition"></button>
+            `).join('');
+
+            openModal('⚡ 記憶電子回路（点滅順を再現せよ）', `
+                <div class="space-y-3 text-center">
+                    <p id="simon-status" class="text-xs text-[#d4af37]">発光パターンを記憶中…</p>
+                    <div class="grid grid-cols-2 gap-3">${btns}</div>
+                </div>
+            `);
+
+            simonSeq.forEach((pad, step) => {
+                setTimeout(() => {
+                    flashSimonPad(pad);
+                    if (step === simonSeq.length - 1) {
+                        setTimeout(() => {
+                            simonLock = false;
+                            const st = document.getElementById('simon-status');
+                            if (st) st.textContent = '同じ順番で入力せよ！';
+                        }, 450);
+                    }
+                }, 550 * (step + 1));
+            });
+        }
+
+        function flashSimonPad(idx) {
+            const freqs = [329.63, 392.00, 493.88, 587.33];
+            SoundEngine.playTone(freqs[idx], 'sine', 0.25, 0.2);
+            const el = document.getElementById(`simon-btn-${idx}`);
+            if (el) {
+                el.classList.remove('opacity-45');
+                el.classList.add('opacity-100', 'scale-105');
+                setTimeout(() => {
+                    el.classList.remove('opacity-100', 'scale-105');
+                    el.classList.add('opacity-45');
+                }, 260);
+            }
+        }
+
+        function pressSimon(idx) {
+            if (simonLock) return;
+            flashSimonPad(idx);
+            simonUser.push(idx);
+            const cur = simonUser.length - 1;
+
+            if (simonUser[cur] !== simonSeq[cur]) {
+                SoundEngine.sfx('error');
+                closeModal();
+                logMsg('回路がショートした！順番が違っているようだ。');
+                return;
+            }
+
+            if (simonUser.length === simonSeq.length) {
+                Game.s3.simonSolved = true;
+                addItem('s3_frag3');
+                addMemo('文字断片【III】', 'III ＝ H');
+                setTimeout(() => {
+                    closeModal();
+                    renderCurrentRoom();
+                    logMsg('記憶電子回路を攻略し、「文字断片【III】」を入手した！');
+                }, 350);
+            }
+        }
+
+        // 遊技4：地下資料室・隠し扉の連動スイッチ（3×3ライツアウト：すべて点灯させると解錠）
+        let loGrid = [];
+
+        function openLightsOutModal() {
+            SoundEngine.sfx('click');
+            if (Game.s3.lightsOutSolved) {
+                logMsg('隠し扉のロックはすでに解除されている。マップから「地下の隠し部屋」へ移動できる。');
+                return;
+            }
+            // すべて点灯(true)からランダムに4回押して確実に解ける盤面を生成
+            loGrid = Array(9).fill(true);
+            const seedMoves = [0, 4, 8, 2];
+            seedMoves.forEach(m => applyLightsOutToggle(m));
+            renderLightsOutBoard();
+        }
+
+        function applyLightsOutToggle(idx) {
+            const r = Math.floor(idx / 3);
+            const c = idx % 3;
+            const targets = [
+                [r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]
+            ];
+            targets.forEach(([nr, nc]) => {
+                if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) {
+                    const nIdx = nr * 3 + nc;
+                    loGrid[nIdx] = !loGrid[nIdx];
+                }
+            });
+        }
+
+        function renderLightsOutBoard() {
+            const cellsHtml = loGrid.map((on, idx) => `
+                <button onclick="pressLightsOutCell(${idx})" class="h-16 sm:h-20 rounded-xl border-2 transition font-bold text-xl ${
+                    on
+                        ? 'bg-[#b8860b] border-[#fef08a] text-white shadow-[0_0_15px_rgba(250,204,21,0.5)]'
+                        : 'bg-[#0b0e14] border-slate-700 text-slate-600'
+                }">
+                    ${on ? '✦' : '・'}
+                </button>
+            `).join('');
+
+            openModal('🔐 隠し扉の連動スイッチ（すべて灯せ）', `
+                <div class="space-y-3 text-center">
+                    <div class="grid grid-cols-3 gap-2.5 max-w-xs mx-auto">${cellsHtml}</div>
+                </div>
+            `);
+        }
+
+        function pressLightsOutCell(idx) {
+            SoundEngine.sfx('click');
+            applyLightsOutToggle(idx);
+            renderLightsOutBoard();
+
+            if (loGrid.every(Boolean)) {
+                Game.s3.lightsOutSolved = true;
+                SoundEngine.sfx('unlock');
+                setTimeout(() => {
+                    closeModal();
+                    renderCurrentRoom();
+                    logMsg('重厚な石壁がスライドし、奥にある「地下の隠し部屋」への扉が開いた！');
+                }, 300);
+            }
+        }
+
+        // 最終宝箱解錠モーダル
+        function openFinalChestModal() {
+            SoundEngine.sfx('click');
+            const dialsHtml = [0, 1, 2].map(i => `
+                <div class="flex flex-col items-center gap-1.5">
+                    <button onclick="stepChestLetter(${i}, 1)" class="w-14 py-1 rounded bg-slate-800 hover:bg-[#33291b] border border-[#d4af37]/50 text-[#f3e5ab] font-bold">▲</button>
+                    <div id="chest-disp-${i}" class="mono-font w-14 h-16 flex items-center justify-center text-3xl font-bold bg-black border-2 border-[#d4af37] rounded-xl text-[#f3e5ab]">${Game.s3.chestLetters[i]}</div>
+                    <button onclick="stepChestLetter(${i}, -1)" class="w-14 py-1 rounded bg-slate-800 hover:bg-[#33291b] border border-[#d4af37]/50 text-[#f3e5ab] font-bold">▼</button>
+                </div>
+            `).join('');
+
+            openModal('👑 2階 204号室 - 封印の宝箱', `
+                <div class="space-y-4 text-center">
+                    <div class="flex justify-center gap-4">${dialsHtml}</div>
+                    <button onclick="checkFinalChest()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8c6b1f] to-[#b8860b] text-white font-bold">
+                        宝箱の封印を解く
+                    </button>
+                </div>
+            `);
+        }
+
+        function stepChestLetter(idx, delta) {
+            SoundEngine.sfx('click');
+            const code = Game.s3.chestLetters[idx].charCodeAt(0) - 65;
+            const next = (code + delta + 26) % 26;
+            Game.s3.chestLetters[idx] = String.fromCharCode(65 + next);
+            const el = document.getElementById(`chest-disp-${idx}`);
+            if (el) el.textContent = Game.s3.chestLetters[idx];
+        }
+
+        function checkFinalChest() {
+            const ans = Game.s3.chestLetters.join('');
+            if (ans === 'DGJ') {
+                closeModal();
+                showClearScreen();
+            } else {
+                SoundEngine.sfx('error');
+                logMsg('錠前は微動だにしない。3文字の組み合わせが誤っているようだ。');
+            }
+        }
+
+        // =========================================================================
+        // 8. クリア画面（第1画面）＆ エンディング画面（第2画面）完全分離
+        // =========================================================================
+        function evaluateRank() {
+            const c1 = Game.evidence.foundKenta;
+            const c2 = Game.evidence.foundKurosaki;
+            const c3 = Game.evidence.foundWomanBody;
+            const stage2Anomaly = Game.evidence.isStage2AnomalyFound;
+            const stage3Secret = Game.evidence.foundSecretPlan;
+            const corpseCount = (c1 ? 1 : 0) + (c2 ? 1 : 0) + (c3 ? 1 : 0);
+
+            // Sランク条件：(1) 3体の遺体すべて発見 + (2) Stage2の違和感確認 + (3) Stage3隠し部屋の決定的証拠入手
+            if (c1 && c2 && c3 && stage2Anomaly && stage3Secret) {
+                return {
+                    rank: 'S',
+                    subtitle: '真相解明・名探偵（TRUE DETECTIVE）',
+                    corpseCount
+                };
+            } else if (c3) {
+                return {
+                    rank: 'A',
+                    subtitle: '悲劇の目撃者（WITNESS）',
+                    corpseCount
+                };
+            } else if (corpseCount === 2) {
+                return {
+                    rank: 'B',
+                    subtitle: '孤島の生還者（INVESTIGATOR）',
+                    corpseCount
+                };
+            } else {
+                return {
+                    rank: 'C',
+                    subtitle: '迷える生還者（SURVIVOR）',
+                    corpseCount
+                };
+            }
+        }
+
+        // 第1画面：CLEAR SCREEN（脱出リザルト画面・ネタバレ＆捜査達成記録一切なし）
+        function showClearScreen() {
+            clearInterval(Game.timerId);
+            Game.isPaused = true;
+            SoundEngine.stopBgm();
+            SoundEngine.sfx('clear');
+
+            const elapsedSec = Math.max(1, Math.floor((Date.now() - Game.stats.startTime) / 1000));
+            const em = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+            const es = String(elapsedSec % 60).padStart(2, '0');
+
+            const evalData = evaluateRank();
+            const isTrueEnd = (evalData.rank === 'S');
+
+            const resOverlay = document.getElementById('result-overlay');
+            resOverlay.classList.remove('hidden');
+            document.getElementById('result-icon').textContent = '🗝️🚪✨';
+            document.getElementById('result-title').textContent = isTrueEnd
+                ? 'END - 霧の向こうの真実'
+                : 'END - 消えたミステリー研究会';
+
+            document.getElementById('result-desc').innerHTML = `
+                <div class="space-y-4 text-left">
+                    <p class="text-slate-200 leading-relaxed">
+                        封印された黄金の宝箱の中から現れた「正面玄関のマスターキー」を手にしたあなたは、1階ホールへと駆け降りた。<br>
+                        重厚な鉄鎖と溶接南京錠の錠前を外し、濃霧の立ち込める館から外へと飛び出した——。
+                    </p>
+                    <div class="p-4 rounded-xl bg-black/70 border border-[#d4af37]/70 flex items-center justify-between">
+                        <div>
+                            <div class="text-[11px] tracking-widest text-[#d4af37]">DETECTIVE RANK</div>
+                            <div class="text-sm sm:text-base font-bold text-[#f3e5ab]">${evalData.subtitle}</div>
+                            <div class="text-xs text-slate-400 mt-1">クリア時間: ${em}分${es}秒 / 遺体発見数: ${evalData.corpseCount}体</div>
+                        </div>
+                        <div class="text-4xl sm:text-5xl font-extrabold text-[#d4af37] px-3">${evalData.rank}</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('result-actions').innerHTML =
+                `<button onclick="showEndingScreen('${evalData.rank}')" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8c6b1f] to-[#b8860b] hover:from-[#a17b24] hover:to-[#ca9510] text-white font-bold tracking-wider">結末を見届ける</button>`;
+        }
+
+        // 第2画面：ENDING SCREEN（エピローグ画面）
+        function showEndingScreen(rank) {
+            SoundEngine.sfx('turn');
+
+            let endingIcon = '';
+            let endingTitle = '';
+            let endingBody = '';
+
+            if (rank === 'S') {
+                endingIcon = '🔍⚖️🌅';
+                endingTitle = 'TRUE END - 霧の向こうの真実';
+                endingBody = `
+                    <div class="space-y-3 text-left">
+                        <p class="text-slate-200 leading-relaxed">
+                            202号室に横たわっていた女性の遺体は、かつてこの島で行方不明になった女性の白骨・遺体を偽装した身代わりだった。<br>
+                            生粋の左利きで右腕に腕時計を着ける美咲の習慣と遺体の矛盾、そして地下の隠し部屋で手に入れた計画書と薬瓶が、その偽装工作を決定的に暴き出したのだ。
+                        </p>
+                        <p class="text-[#f3e5ab] leading-relaxed font-semibold">
+                            「気づいていたのね……そう、すべて私が仕組んだことよ」<br>
+                            迎えの連絡船が到着する水曜日の朝、船着き場へ逃亡しようとしていた真犯人・美咲の前にあなたは立ち塞がった。島の伝承の儀式を模倣して部員たちを陥れた彼女の犯行は完全に暴かれ、霧ヶ島の悲劇は白日の下に晒された——。
+                        </p>
+                    </div>
+                `;
+            } else {
+                endingIcon = '🌫️🕯️🥀';
+                endingTitle = 'END - 消えたミステリー研究会';
+                endingBody = `
+                    <div class="space-y-3 text-left">
+                        <p class="text-slate-200 leading-relaxed">
+                            濃霧の立ち込める水曜日の朝、あなたは迎えに現れた連絡船へと駆け込み、ひとり霧ヶ島から生還した。<br>
+                            しかし、館の中で何が起きていたのか、その全貌を解き明かすことはできなかった。
+                        </p>
+                        <p class="text-red-300 leading-relaxed font-semibold">
+                            後日、警察の捜索によって洋館内から仲間たちの遺体が収容され、結果としてミステリー研究会のメンバーは全員命を落としてしまったと結論づけられた。<br>
+                            霧ヶ島の洋館に潜んでいた真の黒幕は、今も深い霧の向こうに消えたままである——。
+                        </p>
+                    </div>
+                `;
+            }
+
+            document.getElementById('result-icon').textContent = endingIcon;
+            document.getElementById('result-title').textContent = endingTitle;
+            document.getElementById('result-desc').innerHTML = endingBody;
+            document.getElementById('result-actions').innerHTML =
+                '<button onclick="returnToTitle()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8c6b1f] to-[#b8860b] hover:from-[#a17b24] hover:to-[#ca9510] text-white font-bold tracking-wider">タイトル画面へ戻る</button>';
+        }
+
+        // =========================================================================
+        // 9. Canvas描画＆クリックイベント制御
+        // =========================================================================
+        function renderCurrentRoom() {
+            const canvas = document.getElementById('room-canvas');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width || 960;
+            canvas.height = rect.height || 540;
+            const ctx = canvas.getContext('2d');
+
+            if (Game.stage === 1) renderStage1Canvas(ctx, canvas.width, canvas.height);
+            else if (Game.stage === 2) renderStage2Canvas(ctx, canvas.width, canvas.height);
+            else if (Game.stage === 3) renderStage3Canvas(ctx, canvas.width, canvas.height);
+        }
+
+        document.getElementById('room-canvas').addEventListener('click', (e) => {
+            if (Game.isPaused || Game.stage === 0) return;
+            const canvas = e.currentTarget;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+            for (let i = Game.hotspots.length - 1; i >= 0; i--) {
+                const hs = Game.hotspots[i];
+                if (x >= hs.x && x <= hs.x + hs.w && y >= hs.y && y <= hs.y + hs.h) {
+                    hs.onClick();
+                    break;
+                }
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (Game.stage === 1 && !Game.isPaused) {
+                if (e.key === 'ArrowLeft') rotateStage1View(-1);
+                if (e.key === 'ArrowRight') rotateStage1View(1);
+            }
+            if (e.key === 'Escape') closeModal();
+        });
+
+        window.addEventListener('resize', () => {
+            if (Game.stage > 0) renderCurrentRoom();
+        });
+    </script>
+</body>
+</html>
