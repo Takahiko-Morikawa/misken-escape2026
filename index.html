@@ -1668,6 +1668,105 @@
             }
         }
 
+        function completeStage1() {
+            const u = L().ui;
+            clearInterval(Game.timerId);
+            Game.isPaused = true;
+            SoundEngine.sfx('clear');
+            document.getElementById('result-overlay').classList.remove('hidden');
+            document.getElementById('result-icon').textContent = '🚪🕯️';
+            document.getElementById('result-title').textContent = u.s1ClearTitle;
+            document.getElementById('result-desc').innerHTML = `<p>${u.s1ClearDesc}</p>`;
+            document.getElementById('result-actions').innerHTML = `<button onclick="startStage2()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8c6b1f] to-[#b8860b] hover:from-[#a17b24] hover:to-[#ca9510] text-white font-bold">${u.s1ClearBtn}</button>`;
+        }
+
+        // =========================================================================
+        // 7. STAGE 2：洋館1階・2階探索（全14エリア・制限4:00）
+        // =========================================================================
+        function startStage2() {
+            Game.stage = 2;
+            Game.s2 = {
+                room: 'hall_2f',
+                pianoSolved: false,
+                pianoBuffer: [],
+                pianoTarget: ['E4', 'G4', 'B4', 'C5'],
+                valveSolved: false,
+                valveInput: [0, 0, 0],
+                musicBoxInspected: false,
+                keyReady: false,
+                musicBoxWound: false
+            };
+            document.getElementById('stage1-nav').classList.add('hidden');
+            document.getElementById('stage23-nav').classList.remove('hidden');
+            showGameUI();
+            renderInventory();
+            moveStage2Room('hall_2f');
+            startTimer(240);
+            SoundEngine.startBgm();
+            logMsg(L().ui.s2StartLog);
+        }
+
+        function moveStage2Room(roomId) {
+            SoundEngine.sfx('turn');
+            Game.s2.room = roomId;
+            const d = L();
+            document.getElementById('location-title').textContent = d.rooms2F[roomId] || d.rooms1F[roomId];
+            renderCurrentRoom();
+        }
+
+        function openMapModal() {
+            SoundEngine.sfx('click');
+            const d = L();
+            if (Game.stage === 2) {
+                const btn2F = Object.entries(d.rooms2F).map(([id, name]) => {
+                    const cur = Game.s2.room === id;
+                    return `<button onclick="closeModal(); moveStage2Room('${id}')" class="w-full p-2.5 rounded-lg border text-left text-xs font-bold transition ${
+                        cur ? 'bg-[#9a7216] border-[#f3e5ab] text-white' : 'bg-[#0b0e14] border-slate-700 hover:border-[#d4af37] text-slate-200'
+                    }">${name}</button>`;
+                }).join('');
+                const btn1F = Object.entries(d.rooms1F).map(([id, name]) => {
+                    const cur = Game.s2.room === id;
+                    return `<button onclick="closeModal(); moveStage2Room('${id}')" class="w-full p-2.5 rounded-lg border text-left text-xs font-bold transition ${
+                        cur ? 'bg-[#9a7216] border-[#f3e5ab] text-white' : 'bg-[#0b0e14] border-slate-700 hover:border-[#d4af37] text-slate-200'
+                    }">${name}</button>`;
+                }).join('');
+                openModal(d.mapTitle2, `
+                    <div class="space-y-3">
+                        <div>
+                            <div class="text-xs font-bold text-[#d4af37] mb-1.5">${d.mapFloor2}</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${btn2F}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-[#d4af37] mb-1.5">${d.mapFloor1}</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${btn1F}</div>
+                        </div>
+                    </div>
+                `);
+            } else if (Game.stage === 3) {
+                const list3 = [
+                    { id: 'underground_hall', label: d.rooms3.underground_hall, locked: false },
+                    { id: 'underground_game', label: d.rooms3.underground_game, locked: false },
+                    { id: 'underground_archive', label: d.rooms3.underground_archive, locked: false },
+                    {
+                        id: 'underground_secret',
+                        label: Game.s3.lightsOutSolved ? d.rooms3.underground_secret : d.rooms3.underground_secret_locked,
+                        locked: !Game.s3.lightsOutSolved
+                    },
+                    { id: 'chest_room', label: d.rooms3.chest_room, locked: false }
+                ];
+                const btns = list3.map(item => {
+                    const cur = Game.s3.room === item.id;
+                    if (item.locked) {
+                        return `<button disabled class="w-full p-2.5 rounded-lg border border-slate-800 bg-[#07090e] text-left text-xs font-bold text-slate-600 cursor-not-allowed">🔒 ${item.label}</button>`;
+                    }
+                    return `<button onclick="closeModal(); moveStage3Room('${item.id}')" class="w-full p-2.5 rounded-lg border text-left text-xs font-bold transition ${
+                        cur ? 'bg-[#9a7216] border-[#f3e5ab] text-white' : 'bg-[#0b0e14] border-slate-700 hover:border-[#d4af37] text-slate-200'
+                    }">${item.label}</button>`;
+                }).join('');
+                openModal(d.mapTitle3, `<div class="space-y-1.5">${btns}</div>`);
+            }
+        }
+
         function inspect201Luggage() {
             const d = L(); SoundEngine.sfx('click'); Game.evidence.evidenceWatchLeftHanded = true;
             if (!Game.inventory.includes('s2_misaki_diary')) { addItem('s2_misaki_diary'); addMemo('s2_misaki', d.items.s2_misaki_diary.name, d.items.s2_misaki_diary.desc); }
