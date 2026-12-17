@@ -84,9 +84,38 @@
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: #10141e; }
         ::-webkit-scrollbar-thumb { background: #785a28; border-radius: 3px; }
+
+        /* iOS Safari横伸び防止（モーダル） */
+        #modal-overlay, #modal-box, #modal-body {
+            box-sizing: border-box;
+            overflow-wrap: anywhere;
+        }
+        #modal-box {
+            width: 100%;
+            max-width: 36rem;
+            overflow-x: hidden;
+        }
+
+        /* スマートフォン横画面（ランドスケープ）非対応オーバーレイ */
+        #rotate-overlay {
+            display: none;
+        }
+        @media (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+            #rotate-overlay {
+                display: flex !important;
+            }
+        }
     </style>
 </head>
 <body class="p-1.5 sm:p-2.5 gap-1.5 sm:gap-2">
+
+    <!-- スマートフォン横画面（ランドスケープ）非対応案内 -->
+    <div id="rotate-overlay" class="fixed inset-0 z-[100] bg-[#07090e] flex-col items-center justify-center p-6 text-center">
+        <div class="text-5xl mb-4 text-[#d4af37]">📱↺</div>
+        <p id="rotate-msg" class="text-sm sm:text-base font-bold text-[#f3e5ab] leading-relaxed max-w-md">
+            このゲームは縦画面専用です。端末を縦向きにしてお楽しみください。
+        </p>
+    </div>
 
     <!-- =========================================================
          上部ヘッダー（ゲーム本編表示）
@@ -150,7 +179,7 @@
                     〜ミス研〜2026
                 </p>
                 <p class="mono-font text-xs sm:text-sm text-[#d4af37]/90 mb-6 sm:mb-8 tracking-widest">
-                    Ver 11.0
+                    Ver 12.0
                 </p>
 
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -268,11 +297,14 @@
     <script>
         // =========================================================================
         // 1. 多言語データ辞書（日本語・英語・簡体字中国語）
-        // ※タイトル画面（ロゴ・ボタン・Ver 11.0）は仕様により常に日本語固定
+        // ※タイトル画面（ロゴ・ボタン・Ver 12.0）は仕様により常に日本語固定
         // =========================================================================
         const I18N = {
             ja: {
                 guide: '観察眼と調査内容から謎を解こう。',
+                rotateMsg: 'このゲームは縦画面専用です。端末を縦向きにしてお楽しみください。',
+                optTitle: '⚙️ オプション（言語設定）',
+                optDesc: 'ゲーム本編（プロローグ・探索UI・手帖・クイズ・エンディング）の表示言語を選択してください。',
                 memoBtn: '調査手帖',
                 soundOn: '音声 ON',
                 soundOff: '音声 OFF',
@@ -375,6 +407,7 @@
                     s1CodeOk: 'カチャリ……暗号盤のロックが解除された。',
                     s1CodeNg: 'ブザー音が鳴り響いた。数字が違っているようだ。入力はリセットされた。',
                     s1LampOk: '西側の扉の方から重厚な解錠音が響いた。',
+                    s1LampPartial: '壁の奥で重いロックが外れるような音が響いた…。',
                     s1LampToggle: 'ランプの灯りを切り替えた。',
                     s1ClearTitle: '客室からの脱出成功',
                     s1ClearDesc: '閉ざされた客室の扉を押し開けると、そこは洋館の2階廊下だった。<br>残る仲間である部長の黒崎と美咲の行方を追いながら、1階に立ちはだかる「開かずの扉」を突破しなければならない。',
@@ -459,6 +492,9 @@
             },
             en: {
                 guide: 'Observe carefully and deduce the truth from your findings.',
+                rotateMsg: 'This game is for portrait mode only. Please rotate your device to portrait orientation.',
+                optTitle: '⚙️ Options (Language)',
+                optDesc: 'Select the display language for the main game (Prologue, UI, Case Notes, Quiz, and Endings).',
                 memoBtn: 'Case Notes',
                 soundOn: 'Sound ON',
                 soundOff: 'Sound OFF',
@@ -561,6 +597,7 @@
                     s1CodeOk: 'Click... The symbol dial unlocked.',
                     s1CodeNg: 'A harsh buzzer sounds. The digits are wrong and have been reset.',
                     s1LampOk: 'A heavy unlocking mechanism echoes from the western door.',
+                    s1LampPartial: 'A heavy lock seems to release somewhere behind the wall...',
                     s1LampToggle: 'Toggled the lamp.',
                     s1ClearTitle: 'Escaped the Guest Room',
                     s1ClearDesc: 'Pushing open the door, you step out into the 2nd-floor corridor.<br>Search for Kurosaki and Misaki while finding a way past the Sealed Door on the 1st floor.',
@@ -645,6 +682,9 @@
             },
             zh: {
                 guide: '凭借观察力与调查线索解开谜团。',
+                rotateMsg: '本游戏仅支持竖屏模式，请将设备旋转至竖屏游玩。',
+                optTitle: '⚙️ 选项（语言设置）',
+                optDesc: '请选择游戏正文（序章、界面、调查手记、问答与结局）的显示语言。',
                 memoBtn: '调查手记',
                 soundOn: '音效 开',
                 soundOff: '音效 关',
@@ -747,6 +787,7 @@
                     s1CodeOk: '咔哒……符号密码盘已解锁。',
                     s1CodeNg: '响起了刺耳的蜂鸣声，数字似乎不对，输入已重置。',
                     s1LampOk: '西侧房门传来了沉重的解锁声。',
+                    s1LampPartial: '墙壁深处传来一声沉重的开锁声……。',
                     s1LampToggle: '切换了台灯的开关。',
                     s1ClearTitle: '成功逃出客房',
                     s1ClearDesc: '推开沉重的房门，外面是洋馆的2楼走廊。<br>一边寻找社长黑崎与美咲的下落，一边突破1楼的“紧闭之门”吧。',
@@ -1037,6 +1078,8 @@
 
         function updateStaticTexts() {
             const d = L();
+            const rotEl = document.getElementById('rotate-msg');
+            if (rotEl) rotEl.textContent = d.rotateMsg;
             document.getElementById('header-guide').textContent = d.guide;
             document.getElementById('btn-memo-label').textContent = d.memoBtn;
             document.getElementById('sound-icon').textContent = SoundEngine.enabled ? '🔊' : '🔇';
@@ -1059,26 +1102,27 @@
         function openOptionsModal() {
             SoundEngine.init();
             SoundEngine.sfx('click');
+            const d = L();
             const langs = [
                 { code: 'ja', label: '日本語（デフォルト）' },
-                { code: 'en', label: '英語（English）' },
-                { code: 'zh', label: '簡体字中国語（简体中文）' }
+                { code: 'en', label: 'English' },
+                { code: 'zh', label: '简体中文' }
             ];
             const btns = langs.map(item => {
                 const active = Game.lang === item.code;
                 return `
-                    <button onclick="setGameLanguage('${item.code}')" class="w-full p-3 rounded-xl border text-left text-sm font-bold flex items-center justify-between transition ${
+                    <button onclick="setGameLanguage('${item.code}')" class="w-full p-3 rounded-xl border text-left text-sm font-bold flex items-center justify-between gap-2 break-words transition ${
                         active ? 'bg-[#9a7216] border-[#f3e5ab] text-white' : 'bg-[#0b0e14] border-slate-700 hover:border-[#d4af37] text-slate-200'
                     }">
-                        <span>${item.label}</span>
-                        <span>${active ? '✔' : ''}</span>
+                        <span class="min-w-0 break-words">${item.label}</span>
+                        <span class="shrink-0">${active ? '✔' : ''}</span>
                     </button>
                 `;
             }).join('');
 
-            openModal('⚙️ オプション（言語設定 / Language）', `
-                <div class="space-y-3">
-                    <p class="text-xs text-slate-300">ゲーム本編（プロローグ・探索UI・手帖・クイズ・エンディング）の表示言語を選択してください。</p>
+            openModal(d.optTitle, `
+                <div class="space-y-3 break-words">
+                    <p class="text-xs text-slate-300 leading-relaxed break-words">${d.optDesc}</p>
                     <div class="space-y-2">${btns}</div>
                 </div>
             `);
@@ -1613,62 +1657,14 @@
             Game.s1.lamps[idx] = !Game.s1.lamps[idx];
             renderCurrentRoom();
             const ok = Game.s1.lamps[0] && !Game.s1.lamps[1] && Game.s1.lamps[2] && Game.s1.lamps[3];
-            if (ok && Game.s1.codeSolved) { SoundEngine.sfx('unlock'); logMsg(L().ui.s1LampOk); }
-            else logMsg(L().ui.s1LampToggle);
-        }
-
-        function completeStage1() {
-            const u = L().ui;
-            clearInterval(Game.timerId); Game.isPaused = true; SoundEngine.sfx('clear');
-            document.getElementById('result-overlay').classList.remove('hidden');
-            document.getElementById('result-icon').textContent = '🚪🕯️';
-            document.getElementById('result-title').textContent = u.s1ClearTitle;
-            document.getElementById('result-desc').innerHTML = `<p>${u.s1ClearDesc}</p>`;
-            document.getElementById('result-actions').innerHTML = `<button onclick="startStage2()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8c6b1f] to-[#b8860b] hover:from-[#a17b24] hover:to-[#ca9510] text-white font-bold">${u.s1ClearBtn}</button>`;
-        }
-
-        // =========================================================================
-        // 7. STAGE 2：洋館1階・2階探索（全14エリアSVG・制限4:00）
-        // =========================================================================
-        function startStage2() {
-            Game.stage = 2;
-            Game.s2 = { room: 'hall_2f', pianoSolved: false, pianoBuffer: [], pianoTarget: ['E4', 'G4', 'B4', 'C5'], valveSolved: false, valveInput: [0, 0, 0], musicBoxInspected: false, keyReady: false, musicBoxWound: false };
-            document.getElementById('stage1-nav').classList.add('hidden');
-            document.getElementById('stage23-nav').classList.remove('hidden');
-            showGameUI();
-            renderInventory();
-            moveStage2Room('hall_2f');
-            startTimer(240);
-            SoundEngine.startBgm();
-            logMsg(L().ui.s2StartLog);
-        }
-
-        function moveStage2Room(roomId) {
-            SoundEngine.sfx('turn');
-            Game.s2.room = roomId;
-            document.getElementById('location-title').textContent = L().rooms2F[roomId] || L().rooms1F[roomId];
-            renderCurrentRoom();
-        }
-
-        function openMapModal() {
-            const d = L();
-            SoundEngine.sfx('click');
-            if (Game.stage === 2) {
-                const mk = (list, dict) => list.map(id => `<button onclick="closeModal(); moveStage2Room('${id}')" class="p-2 rounded-lg border text-left text-xs transition ${Game.s2.room === id ? 'bg-[#9a7216] border-[#f3e5ab] text-white font-bold' : 'bg-[#0b0e14] border-slate-700 hover:border-[#d4af37] text-slate-200'}">${dict[id]}</button>`).join('');
-                openModal(d.mapTitle2, `<div class="space-y-3"><div><div class="text-xs font-bold text-[#d4af37] mb-1.5">${d.mapFloor2}</div><div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${mk(Object.keys(d.rooms2F), d.rooms2F)}</div></div><div><div class="text-xs font-bold text-[#d4af37] mb-1.5">${d.mapFloor1}</div><div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${mk(Object.keys(d.rooms1F), d.rooms1F)}</div></div></div>`);
-            } else if (Game.stage === 3) {
-                const list = [
-                    { id: 'underground_hall', label: d.rooms3.underground_hall },
-                    { id: 'underground_game', label: d.rooms3.underground_game },
-                    { id: 'underground_archive', label: d.rooms3.underground_archive },
-                    { id: 'underground_secret', label: Game.s3.lightsOutSolved ? d.rooms3.underground_secret : d.rooms3.underground_secret_locked, locked: !Game.s3.lightsOutSolved },
-                    { id: 'chest_room', label: d.rooms3.chest_room }
-                ];
-                const html = list.map(r => r.locked
-                    ? `<button onclick="SoundEngine.sfx('error')" class="p-2.5 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-500 text-left text-xs cursor-not-allowed">${r.label}</button>`
-                    : `<button onclick="closeModal(); moveStage3Room('${r.id}')" class="p-2.5 rounded-xl border text-left text-xs transition ${Game.s3.room === r.id ? 'bg-[#9a7216] border-[#f3e5ab] text-white font-bold' : 'bg-[#0b0e14] border-slate-700 hover:border-[#d4af37] text-slate-200'}">${r.label}</button>`
-                ).join('');
-                openModal(d.mapTitle3, `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${html}</div>`);
+            if (ok && Game.s1.codeSolved) {
+                SoundEngine.sfx('unlock');
+                logMsg(L().ui.s1LampOk);
+            } else if (ok) {
+                SoundEngine.sfx('unlock');
+                logMsg(L().ui.s1LampPartial);
+            } else {
+                logMsg(L().ui.s1LampToggle);
             }
         }
 
@@ -1999,6 +1995,15 @@
                 if (e.key === 'ArrowRight') rotateStage1View(1);
             }
             if (e.key === 'Escape') closeModal();
+        });
+
+        // ブラウザ離脱・リロード誤操作防止（タイトル画面以外のプレイ中）
+        window.addEventListener('beforeunload', (e) => {
+            const opVisible = !document.getElementById('screen-opening').classList.contains('hidden');
+            if (Game.stage > 0 || opVisible) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
         });
     </script>
 </body>
