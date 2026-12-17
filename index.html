@@ -179,7 +179,7 @@
                     〜ミス研〜2026
                 </p>
                 <p class="mono-font text-xs sm:text-sm text-[#d4af37]/90 mb-6 sm:mb-8 tracking-widest">
-                    Ver 12.0
+                    Ver 14
                 </p>
 
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -355,7 +355,7 @@
                 confirmYes: 'タイトルへ戻る',
                 confirmNo: 'キャンセル',
                 items: {
-                    s1_note: { name: '古びた羊皮紙', desc: '「刻まれし時を東の盤面に示し、青き灯のみを沈め残る三つの灯を掲げよ」と記されている。' },
+                    s1_note: { name: '古びた羊皮紙', desc: '「刻まれし時を東の盤面に示し、緑の灯のみを沈め残る三つの灯を掲げよ」と記されている。' },
                     s1_watch: { name: '止まった懐中時計', desc: '健太の手元から見つけた銀の懐中時計。短針は三つ目の刻み、長針は一巡りの手前に四半の余白を残す刻で止まっている。' },
                     s2_key: { name: '真鍮のゼンマイ鍵', desc: '修理場の工具箱の奥に落ちていた精密な真鍮製の金属片。先端に細かな溝が刻まれている。' },
                     s2_misaki_diary: { name: '美咲の合宿ノート', desc: '・金曜17:30 霧ヶ島着。船長への帰路確認（水曜朝便）。\n・備品リスト：懐中電灯3本、予備乾電池、方位磁針、記録用カメラ、救急箱、携帯食料。\n・黒崎部長は1階応接間と玄関周辺の記録を担当。健太は配電盤とボイラー室の点検予定。\n・民俗学メモ：沿岸部の集落に伝わる旧家と灯台の言い伝え、古い祭礼具の記録。\n・島の近況メモ：約3か月前、霧ヶ島へ渡った若い女性が洋館滞在中に消息を絶った事件が地元で噂になっている。\n・個人メモ：左利きだから万年筆で縦書きすると袖がインクで汚れる。腕時計も右腕に着けているのに、机の角によくぶつけてしまう。\n・帰りの連絡船に乗る前に、船着き場近くの灯台跡も撮影しておくこと。' },
@@ -545,7 +545,7 @@
                 confirmYes: 'Return to Title',
                 confirmNo: 'Cancel',
                 items: {
-                    s1_note: { name: 'Old Parchment', desc: 'It reads: "Show the frozen hour upon the eastern dial, sink only the blue flame, and raise the remaining three."' },
+                    s1_note: { name: 'Old Parchment', desc: 'It reads: "Show the frozen hour upon the eastern dial, extinguish only the green light, and keep the remaining three lit."' },
                     s1_watch: { name: 'Stopped Pocket Watch', desc: 'A silver pocket watch found beside Kenta. The hour hand rests on the third mark, and the minute hand stops a quarter short of a full turn.' },
                     s2_key: { name: 'Brass Winding Key', desc: 'A small precision brass metal key found inside the repair room toolbox. Fine grooves are carved along its tip.' },
                     s2_misaki_diary: { name: "Misaki's Camp Notebook", desc: '- Fri 17:30: Arrive at Kirigashima. Confirm return ferry (Wednesday morning).\n- Supplies: 3 flashlights, spare batteries, compass, camera, first-aid kit, rations.\n- Kurosaki covers 1F parlor & entrance; Kenta inspects wiring & boiler room.\n- Folklore notes: Old coastal lighthouse legends and ceremonial relics.\n- Local rumor: About three months ago, a young woman visiting this mansion vanished without a trace.\n- Personal note: Being left-handed, my sleeve always gets smudged writing vertically, and I keep banging the wristwatch on my right wrist against desk corners.\n- Take photos of the old lighthouse near the pier before leaving.' },
@@ -735,7 +735,7 @@
                 confirmYes: '返回标题',
                 confirmNo: '取消',
                 items: {
-                    s1_note: { name: '古老的羊皮纸', desc: '上面写着：“将静止之时示于东面盘面，唯使蓝灯沉寂，高举其余三盏明灯。”' },
+                    s1_note: { name: '古老的羊皮纸', desc: '上面写着：“将静止之时示于东面盘面，唯使绿灯熄灭，点亮其余三盏明灯。”' },
                     s1_watch: { name: '停走的怀表', desc: '在健太身旁找到的银质怀表。时针停在第三格刻度，分针停在差一刻钟满圈的位置。' },
                     s2_key: { name: '黄铜发条钥匙', desc: '在修理室工具箱深处找到的精密黄铜金属件，顶端刻有细密的凹槽。' },
                     s2_misaki_diary: { name: '美咲的集训笔记', desc: '・周五17:30 抵达雾之岛。向船长确认返程船期（周三早班船）。\n・物资清单：手电筒3支、备用电池、指南针、相机、急救箱、便携干粮。\n・黑崎社长负责1楼会客厅与正门记录；健太负责检查电路与锅炉房。\n・民俗学随笔：沿岸旧家与灯台的传说记录。\n・岛上近况记录：约3个月前，曾有一名来雾之岛的年轻女性在洋馆停留期间失踪。\n・个人随笔：因为我是左撇子，用钢笔竖写时袖口总会沾上墨水，连戴在右手腕上的手表也经常撞到桌角。\n・周三乘船离开前，再去码头附近的灯塔遗址拍几张照片。' },
@@ -1529,7 +1529,7 @@
         }
 
         function inspectS1Door() {
-            const okLamps = Game.s1.lamps[0] && !Game.s1.lamps[1] && Game.s1.lamps[2] && Game.s1.lamps[3];
+            const okLamps = Game.s1.lamps[0] && Game.s1.lamps[1] && !Game.s1.lamps[2] && Game.s1.lamps[3];
             if (Game.s1.codeSolved && okLamps) completeStage1();
             else { SoundEngine.sfx('error'); logMsg(L().ui.s1DoorLocked); }
         }
@@ -1598,7 +1598,7 @@
                     </g>
                 `);
             } else {
-                const lampsMatch = Game.s1.lamps[0] && !Game.s1.lamps[1] && Game.s1.lamps[2] && Game.s1.lamps[3];
+                const lampsMatch = Game.s1.lamps[0] && Game.s1.lamps[1] && !Game.s1.lamps[2] && Game.s1.lamps[3];
                 return wrapRoomSvg(`
                     <g class="svg-hotspot" onclick="inspectS1Door()">
                         <rect x="297" y="63" width="207" height="282" rx="6" fill="#1a120c" stroke="#785a28" stroke-width="7"/>
@@ -1656,7 +1656,7 @@
             SoundEngine.sfx('click');
             Game.s1.lamps[idx] = !Game.s1.lamps[idx];
             renderCurrentRoom();
-            const ok = Game.s1.lamps[0] && !Game.s1.lamps[1] && Game.s1.lamps[2] && Game.s1.lamps[3];
+            const ok = Game.s1.lamps[0] && Game.s1.lamps[1] && !Game.s1.lamps[2] && Game.s1.lamps[3];
             if (ok && Game.s1.codeSolved) {
                 SoundEngine.sfx('unlock');
                 logMsg(L().ui.s1LampOk);
